@@ -82,6 +82,7 @@
               placeholder="e.g. Alex Mercer"
               autocomplete="name"
             >
+            <small class="field-error" id="nameError" aria-live="polite"></small>
           </div>
 
           <!-- EMAIL -->
@@ -95,6 +96,7 @@
               placeholder="Enter your email address"
               autocomplete="email"
             >
+            <small class="field-error" id="emailError" aria-live="polite"></small>
           </div>
 
           <!-- PASSWORD AND CONFIRM PASSWORD -->
@@ -104,13 +106,29 @@
 
               <label for="password">PASSWORD <span>*</span></label>
 
-              <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Min. 8 characters"
-                autocomplete="new-password"
-              >
+              <div class="password-input-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Min. 8 characters"
+                  autocomplete="new-password"
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-password-target="password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  title="Show password"
+                >
+                  <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <small class="field-error" id="passwordError" aria-live="polite"></small>
 
               <div class="password-rules">
                 <p id="length">✗ At least 8 characters</p>
@@ -128,13 +146,29 @@
                 CONFIRM PASSWORD <span>*</span>
               </label>
 
-              <input
-                type="password"
-                id="confirmPassword"
-                name="confirmPassword"
-                placeholder="Re-enter password"
-                autocomplete="new-password"
-              >
+              <div class="password-input-wrapper">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Re-enter password"
+                  autocomplete="new-password"
+                >
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-password-target="confirmPassword"
+                  aria-label="Show confirm password"
+                  aria-pressed="false"
+                  title="Show password"
+                >
+                  <svg class="eye-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+              </div>
+              <small class="field-error" id="confirmPasswordError" aria-live="polite"></small>
 
             </div>
 
@@ -182,6 +216,7 @@
             </span>
 
           </label>
+          <small class="field-error terms-error" id="termsError" aria-live="polite"></small>
 
           <!-- SUBMIT -->
           <button type="submit" class="signup-submit">
@@ -325,6 +360,59 @@
   background: #444;
 }
 
+/* PASSWORD VISIBILITY TOGGLE */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 46px !important;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.password-toggle:hover {
+  color: #e96500;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #e96500;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.password-toggle .eye-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.password-toggle.is-visible .eye-icon .eye-slash {
+  display: block;
+}
+
 /* PASSWORD RULES */
 
 .password-rules p {
@@ -333,10 +421,28 @@
   color: #d62828;
 }
 
-/* INVALID FIELD */
+/* INLINE VALIDATION */
 
-.signup-field input.input-error {
+.field-error {
+  display: block;
+  min-height: 0;
+  margin-top: 5px;
+  color: #d62828;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.signup-field input.input-error,
+.signup-terms input.input-error {
   border-color: #d62828 !important;
+}
+
+.terms-error {
+  margin: -8px 0 12px;
 }
 
 /* MOBILE POPUP */
@@ -346,6 +452,15 @@
     padding: 28px 20px;
   }
 }
+
+
+/* Hide browser's default password reveal icon */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+
 
 </style>
 
@@ -410,6 +525,30 @@ if (serverError) {
 
 
 // ==================================
+// PASSWORD VISIBILITY TOGGLES
+// ==================================
+
+document.querySelectorAll('.password-toggle').forEach((toggleButton) => {
+  toggleButton.addEventListener('click', () => {
+    const targetId = toggleButton.dataset.passwordTarget;
+    const targetInput = document.getElementById(targetId);
+
+    if (!targetInput) return;
+
+    const shouldShow = targetInput.type === 'password';
+    targetInput.type = shouldShow ? 'text' : 'password';
+
+    toggleButton.classList.toggle('is-visible', shouldShow);
+    toggleButton.setAttribute('aria-pressed', String(shouldShow));
+    toggleButton.setAttribute(
+      'aria-label',
+      shouldShow ? 'Hide password' : 'Show password'
+    );
+    toggleButton.title = shouldShow ? 'Hide password' : 'Show password';
+  });
+});
+
+// ==================================
 // PASSWORD VALIDATION RULES
 // ==================================
 
@@ -461,23 +600,56 @@ const nameInput = document.getElementById('name');
 const emailInput = document.getElementById('email');
 const termsInput = document.getElementById('termsAccepted');
 
+const fieldErrors = {
+  name: document.getElementById('nameError'),
+  email: document.getElementById('emailError'),
+  password: document.getElementById('passwordError'),
+  confirmPassword: document.getElementById('confirmPasswordError'),
+  terms: document.getElementById('termsError')
+};
+
+function clearFieldError(field, errorElement) {
+  field.classList.remove('input-error');
+  errorElement.textContent = '';
+}
+
 function clearFieldErrors() {
-
-  document.querySelectorAll('.signup-field input').forEach(input => {
-    input.classList.remove('input-error');
-  });
-
+  clearFieldError(nameInput, fieldErrors.name);
+  clearFieldError(emailInput, fieldErrors.email);
+  clearFieldError(passwordInput, fieldErrors.password);
+  clearFieldError(confirmPasswordInput, fieldErrors.confirmPassword);
+  termsInput.classList.remove('input-error');
+  fieldErrors.terms.textContent = '';
 }
 
-function showFieldError(field, title, message) {
-
+function showFieldError(field, errorElement, message) {
   field.classList.add('input-error');
-
-  showSignupPopup(title, message);
-
+  errorElement.textContent = message;
   field.focus();
-
 }
+
+function showTermsError(message) {
+  termsInput.classList.add('input-error');
+  fieldErrors.terms.textContent = message;
+  termsInput.focus();
+}
+
+// Clear field messages as the user corrects their input.
+nameInput.addEventListener('input', () => clearFieldError(nameInput, fieldErrors.name));
+emailInput.addEventListener('input', () => clearFieldError(emailInput, fieldErrors.email));
+passwordInput.addEventListener('input', () => {
+  clearFieldError(passwordInput, fieldErrors.password);
+  if (confirmPasswordInput.value && passwordInput.value === confirmPasswordInput.value) {
+    clearFieldError(confirmPasswordInput, fieldErrors.confirmPassword);
+  }
+});
+confirmPasswordInput.addEventListener('input', () => {
+  clearFieldError(confirmPasswordInput, fieldErrors.confirmPassword);
+});
+termsInput.addEventListener('change', () => {
+  termsInput.classList.remove('input-error');
+  fieldErrors.terms.textContent = '';
+});
 
 signupForm.addEventListener('submit', (event) => {
 
@@ -490,41 +662,40 @@ signupForm.addEventListener('submit', (event) => {
   const password = passwordInput.value;
   const confirmPassword = confirmPasswordInput.value;
 
-  // NAME VALIDATION
+ // NAME VALIDATION
 
-  if (!name) {
+if (!name) {
+  showFieldError(
+    nameInput,
+    fieldErrors.name,
+    'Please enter your full name.'
+  );
+  return;
+}
 
-    showFieldError(
-      nameInput,
-      'Missing Information',
-      'Please enter your full name.'
-    );
+if (name.length < 3) {
+  showFieldError(
+    nameInput,
+    fieldErrors.name,
+    'Name must contain at least 3 characters.'
+  );
+  return;
+}
 
-    return;
-
-  }
-
-  if (!/^[A-Za-z][A-Za-z\s'-]{2,}$/.test(name)) {
-
-    showFieldError(
-      nameInput,
-      'Invalid Name',
-      'Please enter a valid full name with at least 3 characters.'
-    );
-
-    return;
-
-  }
+if (!/^[A-Za-z][A-Za-z\s'-]*$/.test(name)) {
+  showFieldError(
+    nameInput,
+    fieldErrors.name,
+    'Please use only letters, spaces, hyphens or apostrophes.'
+  );
+  return;
+}
 
   // EMAIL VALIDATION
 
   if (!email) {
 
-    showFieldError(
-      emailInput,
-      'Missing Information',
-      'Please enter your email address.'
-    );
+    showFieldError(emailInput, fieldErrors.email, 'Please enter your email address.');
 
     return;
 
@@ -534,11 +705,7 @@ signupForm.addEventListener('submit', (event) => {
 
   if (!emailPattern.test(email)) {
 
-    showFieldError(
-      emailInput,
-      'Invalid Email',
-      'Please enter a valid email address.'
-    );
+    showFieldError(emailInput, fieldErrors.email, 'Please enter a valid email address.');
 
     return;
 
@@ -548,11 +715,7 @@ signupForm.addEventListener('submit', (event) => {
 
   if (!password) {
 
-    showFieldError(
-      passwordInput,
-      'Missing Password',
-      'Please create a password.'
-    );
+    showFieldError(passwordInput, fieldErrors.password, 'Please create a password.');
 
     return;
 
@@ -566,7 +729,7 @@ signupForm.addEventListener('submit', (event) => {
 
       showFieldError(
         passwordInput,
-        'Weak Password',
+        fieldErrors.password,
         'Your password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number and one special character.'
       );
 
@@ -580,11 +743,7 @@ signupForm.addEventListener('submit', (event) => {
 
   if (!confirmPassword) {
 
-    showFieldError(
-      confirmPasswordInput,
-      'Missing Information',
-      'Please confirm your password.'
-    );
+    showFieldError(confirmPasswordInput, fieldErrors.confirmPassword, 'Please confirm your password.');
 
     return;
 
@@ -592,11 +751,7 @@ signupForm.addEventListener('submit', (event) => {
 
   if (password !== confirmPassword) {
 
-    showFieldError(
-      confirmPasswordInput,
-      'Password Mismatch',
-      'Your password and confirmation password do not match.'
-    );
+    showFieldError(confirmPasswordInput, fieldErrors.confirmPassword, 'Your password and confirmation password do not match.');
 
     return;
 
@@ -606,12 +761,7 @@ signupForm.addEventListener('submit', (event) => {
 
   if (!termsInput.checked) {
 
-    showSignupPopup(
-      'Terms Required',
-      'Please accept the Terms & Conditions and Privacy Policy to continue.'
-    );
-
-    termsInput.focus();
+    showTermsError('Please accept the Terms & Conditions and Privacy Policy to continue.');
 
     return;
 

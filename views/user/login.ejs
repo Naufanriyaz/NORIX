@@ -1,435 +1,486 @@
-
 <%- include('../partials/head', { title: 'Login | NORIX' }) %>
 
-<main class="auth-page">
+  <main class="auth-page">
 
-  <section class="auth-card">
+    <section class="auth-card">
 
-    <!-- LEFT PANEL -->
-    <div class="auth-promo">
+      <!-- LEFT PANEL -->
+      <div class="auth-promo">
 
-      <div class="promo-top">
-        <span class="arena-label">● NORIX ARENA ACCESS</span>
-        <span class="series-label">PRO SERIES 2026</span>
-      </div>
-
-      <div class="promo-main">
-        <span class="member-label">MEMBER VERIFICATION</span>
-
-        <h1>
-          WELCOME BACK,
-          <span>GAMER.</span>
-        </h1>
-
-        <p>
-          Sign in to your NORIX account and get back
-          to your next-level gaming gear.
-        </p>
-      </div>
-
-      <div class="promo-bottom">
-        <span>🟢 256-Bit SSL Encrypted</span>
-        <span>Trusted by 45,000+ Gamers</span>
-      </div>
-
-    </div>
-
-    <!-- RIGHT PANEL -->
-    <div class="auth-form-panel">
-
-      <div class="auth-form-container">
-
-        <div class="auth-top">
-          <a href="/" class="auth-logo">NORIX<span>.</span></a>
-          <span class="secure-label">SECURE LOGIN</span>
+        <div class="promo-top">
+          <span class="arena-label">● NORIX ARENA ACCESS</span>
+          <span class="series-label">PRO SERIES 2026</span>
         </div>
 
-        <div class="auth-heading">
-          <h2>Welcome Back</h2>
-          <p>Sign in to continue to your account.</p>
+        <div class="promo-main">
+          <span class="member-label">MEMBER VERIFICATION</span>
+
+          <h1>
+            WELCOME BACK,
+            <span>GAMER.</span>
+          </h1>
+
+          <p>
+            Sign in to your NORIX account and get back
+            to your next-level gaming gear.
+          </p>
         </div>
 
-        <!-- LOGIN FORM -->
-        <form
-          action="/login"
-          method="POST"
-          class="auth-form"
-          id="loginForm"
-          novalidate
-        >
+        <div class="promo-bottom">
+          <span>🟢 256-Bit SSL Encrypted</span>
+          <span>Trusted by 45,000+ Gamers</span>
+        </div>
 
-          <!-- EMAIL -->
-          <div class="auth-field">
+      </div>
 
-            <label for="email">EMAIL ADDRESS <span>*</span></label>
+      <!-- RIGHT PANEL -->
+      <div class="auth-form-panel">
 
-            <div class="auth-input">
+        <div class="auth-form-container">
 
-              <input
-                type="email"
-                id="email"
-                name="email"
-                placeholder="Enter your email address"
-                autocomplete="email"
-              >
+          <div class="auth-top">
+            <a href="/" class="auth-logo">NORIX<span>.</span></a>
+            <span class="secure-label">SECURE LOGIN</span>
+          </div>
 
-              <span>✉</span>
+          <div class="auth-heading">
+            <h2>Welcome Back</h2>
+            <p>Sign in to continue to your account.</p>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form action="/login" method="POST" class="auth-form" id="loginForm" novalidate>
+
+            <!-- EMAIL -->
+            <div class="auth-field">
+
+              <label for="email">EMAIL ADDRESS <span>*</span></label>
+
+              <div class="auth-input">
+                <input type="email" id="email" name="email" value="<%= typeof email !== 'undefined' ? email : '' %>"
+                  placeholder="Enter your email address" autocomplete="username" aria-describedby="emailError">
+
+                <span>✉</span>
+
+              </div>
+
+              <small class="field-error" id="emailError" aria-live="polite"></small>
 
             </div>
 
-          </div>
+            <!-- PASSWORD -->
+            <div class="auth-field">
 
-          <!-- PASSWORD -->
-          <div class="auth-field">
+              <label for="password">PASSWORD <span>*</span></label>
 
-            <label for="password">PASSWORD <span>*</span></label>
+              <div class="auth-input password-input-wrapper">
 
-            <div class="auth-input">
+                <input type="password" id="password" name="password" placeholder="Enter your password"
+                  autocomplete="current-password" aria-describedby="passwordError">
 
-              <input
-                type="password"
-                id="password"
-                name="password"
-                placeholder="Enter your password"
-                autocomplete="current-password"
-              >
+                <!-- PASSWORD VISIBILITY BUTTON -->
+                <button type="button" class="password-toggle" id="togglePassword" aria-label="Show password"
+                  aria-pressed="false">
 
-              <span>◎</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+
+                </button>
+
+              </div>
+
+              <small class="field-error" id="passwordError" aria-live="polite"></small>
 
             </div>
 
+            <!-- BACKEND ERROR -->
+            <div class="login-server-error" id="loginServerError" role="alert" aria-live="polite"
+              data-server-error="<%= typeof error !== 'undefined' && error ? error : '' %>"></div>
+
+            <!-- OPTIONS -->
+            <div class="auth-options">
+
+              <label>
+                <input type="checkbox" name="rememberMe">
+                Remember this device
+              </label>
+
+              <a href="/forgot-password">Forgot Password?</a>
+
+            </div>
+
+            <!-- SUBMIT -->
+            <button type="submit" class="auth-submit">
+              LOGIN TO YOUR ACCOUNT <span>→</span>
+            </button>
+
+          </form>
+
+          <!-- DIVIDER -->
+          <div class="auth-divider">
+            <span>OR CONTINUE WITH</span>
           </div>
 
-          <!-- OPTIONS -->
-          <div class="auth-options">
+          <!-- GOOGLE LOGIN -->
+          <a href="/auth/google" class="google-login">
+            <strong>G</strong>
+            Continue with Google
+          </a>
 
-            <label>
-              <input type="checkbox" name="rememberMe">
-              Remember this device
-            </label>
+          <!-- SIGNUP LINK -->
+          <p class="create-account">
+            Don't have an account?
+            <a href="/signup">Create Account</a>
+          </p>
 
-            <a href="/forgot-password">Forgot Password?</a>
-
+          <!-- SECURITY -->
+          <div class="auth-security">
+            <span>♢ Zero Spam Policy</span>
+            <span>•</span>
+            <span>♙ Encrypted Credentials</span>
           </div>
 
-          <!-- SUBMIT -->
-          <button type="submit" class="auth-submit">
-            LOGIN TO YOUR ACCOUNT <span>→</span>
-          </button>
-
-        </form>
-
-        <!-- DIVIDER -->
-        <div class="auth-divider">
-          <span>OR CONTINUE WITH</span>
-        </div>
-
-        <!-- GOOGLE LOGIN -->
-        <a href="/auth/google" class="google-login">
-          <strong>G</strong>
-          Continue with Google
-        </a>
-
-        <!-- SIGNUP LINK -->
-        <p class="create-account">
-          Don't have an account?
-          <a href="/signup">Create Account</a>
-        </p>
-
-        <!-- SECURITY -->
-        <div class="auth-security">
-          <span>♢ Zero Spam Policy</span>
-          <span>•</span>
-          <span>♙ Encrypted Credentials</span>
         </div>
 
       </div>
 
-    </div>
-
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="auth-footer">
-
-    <span>
-      © <%= new Date().getFullYear() %> NORIX. All rights reserved.
-    </span>
-
-    <div>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms of Service</a>
-    </div>
-
-  </footer>
-
-</main>
-
-
-<!-- ================================== -->
-<!-- CUSTOM NORIX POPUP                 -->
-<!-- ================================== -->
-
-<div
-  class="edit-popup-overlay"
-  id="loginPopup"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby="loginPopupTitle"
-  style="display: none;"
-  data-server-error="<%= typeof error !== 'undefined' && error ? error : '' %>"
->
-
-  <div class="edit-popup">
-
-    <div class="edit-popup-icon">!</div>
-
-    <h3 id="loginPopupTitle">Login Error</h3>
-
-    <p id="loginPopupMessage"></p>
-
-    <button type="button" id="loginPopupClose">
-      OK
-    </button>
+    </section>
 
-  </div>
+    <!-- FOOTER -->
+    <footer class="auth-footer">
 
-</div>
+      <span>
+        © <%= new Date().getFullYear() %> NORIX. All rights reserved.
+      </span>
 
+      <div>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
 
-<!-- ================================== -->
-<!-- CUSTOM POPUP CSS                   -->
-<!-- ================================== -->
+    </footer>
 
-<style>
+  </main>
 
-.edit-popup-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  z-index: 99999;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  box-sizing: border-box;
-}
 
-.edit-popup {
-  background: #fff;
-  width: 100%;
-  max-width: 430px;
-  padding: 34px 30px;
-  border-radius: 11px;
-  text-align: center;
-  box-sizing: border-box;
-}
+  <!-- ================================== -->
+  <!-- LOGIN PAGE CUSTOM CSS              -->
+  <!-- ================================== -->
 
-.edit-popup-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #fff0f0;
-  color: #d62828;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  font-weight: bold;
-  margin: 0 auto 20px;
-}
+  <style>
+    /* INLINE ERROR MESSAGES */
 
-.edit-popup h3 {
-  margin-bottom: 12px;
-  font-size: 20px;
-  color: #222;
-}
+    .field-error {
+      display: block;
+      color: #d62828;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 5px;
+    }
 
-.edit-popup p {
-  color: #666;
-  font-size: 14px;
-  line-height: 1.6;
-}
+    .field-error:empty {
+      display: none;
+    }
 
-.edit-popup button {
-  margin-top: 24px;
-  padding: 13px 40px;
-  border: none;
-  border-radius: 5px;
-  background: #222;
-  color: #fff;
-  cursor: pointer;
-  font-size: 14px;
-}
+    .auth-input input.input-error {
+      border-color: #d62828 !important;
+    }
 
-.edit-popup button:hover {
-  background: #444;
-}
+    /* BACKEND ERROR */
 
-@media (max-width: 480px) {
-  .edit-popup {
-    padding: 28px 20px;
-  }
-}
+    .login-server-error {
+      color: #d62828;
+      background: #fff0f0;
+      border-radius: 5px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
 
-</style>
+    .login-server-error:empty {
+      display: none;
+    }
 
+    /* PASSWORD VISIBILITY */
 
-<!-- ================================== -->
-<!-- LOGIN VALIDATION                   -->
-<!-- ================================== -->
+    .password-input-wrapper {
+      position: relative;
+    }
 
-<script>
+    .password-input-wrapper input {
+      padding-right: 45px;
+    }
 
-// POPUP ELEMENTS
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
 
-const loginPopup = document.getElementById('loginPopup');
+      width: 28px;
+      height: 28px;
+      padding: 4px;
 
-const popupTitle = document.getElementById('loginPopupTitle');
+      border: none;
+      background: transparent;
 
-const popupMessage = document.getElementById('loginPopupMessage');
+      color: #777;
 
-const popupClose = document.getElementById('loginPopupClose');
+      display: flex;
+      align-items: center;
+      justify-content: center;
 
+      cursor: pointer;
+      z-index: 2;
+    }
 
-// SHOW POPUP
+    .password-toggle:hover {
+      color: #e86b00;
+    }
 
-function showLoginPopup(title, message) {
+    .password-toggle:focus-visible {
+      outline: 2px solid #e86b00;
+      border-radius: 4px;
+    }
 
-  popupTitle.textContent = title;
+    .password-toggle svg {
+      width: 19px;
+      height: 19px;
+    }
 
-  popupMessage.textContent = message;
+    /* HIDE EDGE DEFAULT PASSWORD ICON */
 
-  loginPopup.style.display = 'flex';
+    input[type="password"]::-ms-reveal,
+    input[type="password"]::-ms-clear {
+      display: none;
+    }
 
-  popupClose.focus();
+    /* MOBILE */
 
-}
+    @media (max-width: 480px) {
 
+      .field-error {
+        font-size: 11px;
+      }
 
-// CLOSE POPUP
+    }
+  </style>
 
-function closeLoginPopup() {
 
-  loginPopup.style.display = 'none';
+  <!-- ================================== -->
+  <!-- LOGIN VALIDATION JAVASCRIPT        -->
+  <!-- ================================== -->
 
-}
+  <script>
 
-popupClose.addEventListener('click', closeLoginPopup);
+    // ==================================
+    // ELEMENTS
+    // ==================================
 
+    const loginForm = document.getElementById('loginForm');
 
-// CLOSE WHEN CLICKING OUTSIDE
+    const emailInput = document.getElementById('email');
 
-loginPopup.addEventListener('click', (event) => {
+    const passwordInput = document.getElementById('password');
 
-  if (event.target === loginPopup) {
-    closeLoginPopup();
-  }
+    const emailError = document.getElementById('emailError');
 
-});
+    const passwordError = document.getElementById('passwordError');
 
+    const loginServerError = document.getElementById('loginServerError');
 
-// ESCAPE KEY
+    const togglePassword = document.getElementById('togglePassword');
 
-document.addEventListener('keydown', (event) => {
 
-  if (
-    event.key === 'Escape' &&
-    loginPopup.style.display === 'flex'
-  ) {
-    closeLoginPopup();
-  }
+    // ==================================
+    // BACKEND ERROR MESSAGE
+    // ==================================
 
-});
+    const serverError = loginServerError.dataset.serverError;
 
+    if (serverError) {
+      loginServerError.textContent = serverError;
+    }
 
-// BACKEND ERROR POPUP
 
-const serverError = loginPopup.dataset.serverError;
+    // ==================================
+    // PASSWORD VISIBILITY
+    // ==================================
 
-if (serverError) {
+    togglePassword.addEventListener('click', () => {
 
-  showLoginPopup('Login Failed', serverError);
+      const isHidden = passwordInput.type === 'password';
 
-}
+      passwordInput.type = isHidden ? 'text' : 'password';
 
+      togglePassword.setAttribute(
+        'aria-label',
+        isHidden ? 'Hide password' : 'Show password'
+      );
 
-// LOGIN FORM VALIDATION
+      togglePassword.setAttribute(
+        'aria-pressed',
+        String(isHidden)
+      );
 
-const loginForm = document.getElementById('loginForm');
+      togglePassword.innerHTML = isHidden
 
-const emailInput = document.getElementById('email');
+        ? `<svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+         <path d="M3 3l18 18"/>
+         <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+         <path d="M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/>
+         <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+       </svg>`
 
-const passwordInput = document.getElementById('password');
+        : `<svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+         <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+         <circle cx="12" cy="12" r="3"/>
+       </svg>`;
 
+    });
 
-loginForm.addEventListener('submit', (event) => {
 
-  event.preventDefault();
+    // ==================================
+    // CLEAR ERROR
+    // ==================================
 
-  const email = emailInput.value.trim();
+    function clearError(input, errorElement) {
 
-  const password = passwordInput.value;
+      input.classList.remove('input-error');
 
+      input.removeAttribute('aria-invalid');
 
-  // EMAIL REQUIRED
+      errorElement.textContent = '';
 
-  if (!email) {
+    }
 
-    showLoginPopup(
-      'Missing Information',
-      'Please enter your email address.'
-    );
 
-    emailInput.focus();
+    // ==================================
+    // SHOW ERROR
+    // ==================================
 
-    return;
+    function showError(input, errorElement, message) {
 
-  }
+      input.classList.add('input-error');
 
+      input.setAttribute('aria-invalid', 'true');
 
-  // EMAIL FORMAT
+      errorElement.textContent = message;
 
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      input.focus();
 
-  if (!emailPattern.test(email)) {
+    }
 
-    showLoginPopup(
-      'Invalid Email',
-      'Please enter a valid email address.'
-    );
 
-    emailInput.focus();
+    // ==================================
+    // CLEAR ERRORS WHILE TYPING
+    // ==================================
 
-    return;
+    emailInput.addEventListener('input', () => {
 
-  }
+      clearError(emailInput, emailError);
 
+      loginServerError.textContent = '';
 
-  // PASSWORD REQUIRED
+    });
 
-  if (!password.trim()) {
 
-    showLoginPopup(
-      'Missing Information',
-      'Please enter your password.'
-    );
+    passwordInput.addEventListener('input', () => {
 
-    passwordInput.focus();
+      clearError(passwordInput, passwordError);
 
-    return;
+      loginServerError.textContent = '';
 
-  }
+    });
 
 
-  // VALID FORM - SUBMIT TO BACKEND
+    // ==================================
+    // LOGIN FORM VALIDATION
+    // ==================================
 
-  HTMLFormElement.prototype.submit.call(loginForm);
+    loginForm.addEventListener('submit', (event) => {
 
-});
+      event.preventDefault();
 
-</script>
+      // Clear previous errors
 
-<%- include('../partials/footer') %>
+      clearError(emailInput, emailError);
 
-</body>
-</html>
+      clearError(passwordInput, passwordError);
+
+      loginServerError.textContent = '';
+
+      const email = emailInput.value.trim();
+
+      const password = passwordInput.value;
+
+
+      // EMAIL REQUIRED
+
+      if (!email) {
+
+        showError(
+          emailInput,
+          emailError,
+          'Please enter your email address.'
+        );
+
+        return;
+
+      }
+
+
+      // EMAIL FORMAT
+
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailPattern.test(email)) {
+
+        showError(
+          emailInput,
+          emailError,
+          'Please enter a valid email address, for example name@example.com.'
+        );
+
+        return;
+
+      }
+
+
+      // PASSWORD REQUIRED
+
+      if (!password.trim()) {
+
+        showError(
+          passwordInput,
+          passwordError,
+          'Please enter your password.'
+        );
+
+        return;
+
+      }
+
+
+      // ALL VALIDATIONS PASSED
+
+      HTMLFormElement.prototype.submit.call(loginForm);
+
+    });
+
+  </script>
+
+
+  <%- include('../partials/footer') %>
+
+    </body>
+
+    </html>

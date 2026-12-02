@@ -101,38 +101,46 @@ const signup = async (req, res) => {
 };
 
 
+
 const verifyOTP = async (req, res) => {
   try {
     const { email, otp } = req.body;
 
     if (!email || !otp) {
-      return res.status(400).send('Email and OTP are required');
+      return res.redirect('/verify-otp?status=missing');
     }
 
     const normalizedEmail = email.trim().toLowerCase();
 
-   const targetUser = await User.findOne({
-  email: normalizedEmail,
-  $or: [
-    { isVerified: false, otpPurpose: 'signup' },
-    {
-      isVerified: true,
-      otpPurpose: { $in: ['forgotPassword', 'emailChange'] }
-    }
-  ]
-});
+    const targetUser = await User.findOne({
+      email: normalizedEmail,
+      $or: [
+        { isVerified: false, otpPurpose: 'signup' },
+        {
+          isVerified: true,
+          otpPurpose: { $in: ['forgotPassword', 'emailChange'] }
+        }
+      ]
+    });
 
     if (!targetUser) {
-      return res.status(404).send('Verification request not found');
+      return res.redirect('/verify-otp?status=notfound');
     }
 
-    if (!targetUser.otp || !targetUser.otpExpiry ||
-      targetUser.otpExpiry <= new Date()) {
-      return res.status(400).send('OTP expired');
+    if (
+      !targetUser.otp ||
+      !targetUser.otpExpiry ||
+      targetUser.otpExpiry <= new Date()
+    ) {
+      return res.redirect(
+        `/verify-otp?email=${encodeURIComponent(normalizedEmail)}&status=expired`
+      );
     }
 
     if (targetUser.otpAttempts >= 5) {
-      return res.status(429).send('Too many incorrect attempts');
+      return res.redirect(
+        `/verify-otp?email=${encodeURIComponent(normalizedEmail)}&status=locked`
+      );
     }
 
     const submittedHash = hashOTP(otp);
@@ -164,45 +172,43 @@ const verifyOTP = async (req, res) => {
     }
 
     // Email change verification
-// Email change verification
-if (targetUser.otpPurpose === 'emailChange') {
+    if (targetUser.otpPurpose === 'emailChange') {
+      if (!targetUser.pendingEmail) {
+        return res.redirect(
+          `/verify-otp?email=${encodeURIComponent(normalizedEmail)}&status=notfound`
+        );
+      }
 
-  if (!targetUser.pendingEmail) {
-    return res.status(400).send('Email change request not found');
-  }
+      const existingUser = await User.findOne({
+        email: targetUser.pendingEmail,
+        _id: { $ne: targetUser._id }
+      });
 
-  // Check whether the new email is already registered
-  const existingUser = await User.findOne({
-    email: targetUser.pendingEmail,
-    _id: { $ne: targetUser._id }
-  });
+      if (existingUser) {
+        targetUser.otp = null;
+        targetUser.otpExpiry = null;
+        targetUser.otpAttempts = 0;
+        targetUser.otpPurpose = null;
+        targetUser.pendingEmail = null;
 
-  if (existingUser) {
-    targetUser.otp = null;
-    targetUser.otpExpiry = null;
-    targetUser.otpAttempts = 0;
-    targetUser.otpPurpose = null;
-    targetUser.pendingEmail = null;
+        await targetUser.save();
 
-    await targetUser.save();
+        return res.redirect(
+          `/verify-otp?email=${encodeURIComponent(normalizedEmail)}&status=emailTaken`
+        );
+      }
 
-    return res.status(400).send('This email is already registered');
-  }
+      targetUser.email = targetUser.pendingEmail;
+      targetUser.pendingEmail = null;
+      targetUser.otp = null;
+      targetUser.otpExpiry = null;
+      targetUser.otpAttempts = 0;
+      targetUser.otpPurpose = null;
 
-  // Update email only after successful OTP verification
-  targetUser.email = targetUser.pendingEmail;
-  targetUser.pendingEmail = null;
+      await targetUser.save();
 
-  // Clear OTP information
-  targetUser.otp = null;
-  targetUser.otpExpiry = null;
-  targetUser.otpAttempts = 0;
-  targetUser.otpPurpose = null;
-
-  await targetUser.save();
-
-  return res.redirect('/profile?emailChanged=true');
-}
+      return res.redirect('/profile?emailChanged=true');
+    }
 
     // Forgot password verification
     targetUser.otp = null;
@@ -217,7 +223,10 @@ if (targetUser.otpPurpose === 'emailChange') {
     return req.session.save((err) => {
       if (err) {
         console.error('Session save error:', err);
-        return res.status(500).send('Unable to save verification session');
+
+        return res.redirect(
+          `/verify-otp?email=${encodeURIComponent(normalizedEmail)}&status=serverError`
+        );
       }
 
       return res.redirect('/reset-password');
@@ -225,9 +234,18 @@ if (targetUser.otpPurpose === 'emailChange') {
 
   } catch (error) {
     console.error('OTP verification error:', error);
-    return res.status(500).send('Unable to verify OTP');
+
+    const email = req.body.email?.trim().toLowerCase();
+
+    return res.redirect(
+      email
+        ? `/verify-otp?email=${encodeURIComponent(email)}&status=serverError`
+        : '/verify-otp?status=notfound'
+    );
   }
 };
+
+
 
 
 
@@ -236,10 +254,9 @@ const resendOTP = async (req, res) => {
     const email = req.body.email?.trim().toLowerCase();
 
     if (!email) {
-      return res.status(400).send('Email is required');
+      return res.redirect('/verify-otp?status=emailRequired');
     }
 
-    // Find pending signup, forgot-password or email-change request
     const user = await User.findOne({
       email,
       $or: [
@@ -250,7 +267,20 @@ const resendOTP = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).send('OTP request not found');
+      return res.redirect(
+        `/verify-otp?status=notfound`
+      );
+    }
+
+    // Determine the correct recipient
+    const recipient = user.otpPurpose === 'emailChange'
+      ? user.pendingEmail
+      : user.email;
+
+    if (!recipient) {
+      return res.redirect(
+        `/verify-otp?email=${encodeURIComponent(user.email)}&status=notfound`
+      );
     }
 
     // Generate new OTP
@@ -262,26 +292,26 @@ const resendOTP = async (req, res) => {
 
     await user.save();
 
-    // Send OTP to the correct email address
-    const recipient = user.otpPurpose === 'emailChange'
-      ? user.pendingEmail
-      : user.email;
-
-    if (!recipient) {
-      return res.status(400).send('Email verification request not found');
-    }
-
+    // Send OTP
     await sendOTP(recipient, otp);
 
     return res.redirect(
-      `/verify-otp?email=${encodeURIComponent(user.email)}`
+      `/verify-otp?email=${encodeURIComponent(user.email)}&status=resendSuccess`
     );
 
   } catch (error) {
     console.error('Resend OTP error:', error);
-    return res.status(500).send('Unable to resend OTP');
+
+    const email = req.body.email?.trim().toLowerCase();
+
+    return res.redirect(
+      email
+        ? `/verify-otp?email=${encodeURIComponent(email)}&status=resendFailed`
+        : '/verify-otp?status=resendFailed'
+    );
   }
 };
+
 
 
 
@@ -624,17 +654,23 @@ const uploadProfileImage = async (req, res) => {
 
 
 
+
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    const enteredEmail = email?.trim() || '';
+    const normalizedEmail = enteredEmail.toLowerCase();
+
+    if (!normalizedEmail || !password) {
       return res.status(400).render('user/login', {
-        error: 'Email and password are required'
+        title: 'Login | NORIX',
+        error: !normalizedEmail
+          ? 'Please enter your email address.'
+          : 'Please enter your password.',
+        email: enteredEmail
       });
     }
-
-    const normalizedEmail = email.trim().toLowerCase();
 
     const user = await User.findOne({
       email: normalizedEmail,
@@ -643,14 +679,17 @@ const login = async (req, res) => {
 
     if (!user) {
       return res.status(401).render('user/login', {
-        error: 'Invalid email or password'
+        title: 'Login | NORIX',
+        error: 'Invalid email or password. Please try again.',
+        email: enteredEmail
       });
     }
 
     if (!user.password) {
-      return res.render('user/login', {
+      return res.status(401).render('user/login', {
         title: 'Login | NORIX',
-        error: 'This account uses Google Login. Please continue with Google.'
+        error: 'This account uses Google Login. Please continue with Google.',
+        email: enteredEmail
       });
     }
 
@@ -661,19 +700,25 @@ const login = async (req, res) => {
 
     if (!isPasswordMatch) {
       return res.status(401).render('user/login', {
-        error: 'Invalid email or password'
+        title: 'Login | NORIX',
+        error: 'Invalid email or password. Please try again.',
+        email: enteredEmail
       });
     }
 
     if (!user.isVerified) {
       return res.status(403).render('user/login', {
-        error: 'Please verify your email before logging in'
+        title: 'Login | NORIX',
+        error: 'Please verify your email before logging in.',
+        email: enteredEmail
       });
     }
 
     if (user.isBlocked) {
       return res.status(403).render('user/login', {
-        error: 'Your account has been blocked'
+        title: 'Login | NORIX',
+        error: 'Your account has been blocked.',
+        email: enteredEmail
       });
     }
 
@@ -708,10 +753,13 @@ const login = async (req, res) => {
     console.error('Login error:', error);
 
     return res.status(500).render('user/login', {
-      error: 'Unable to process login'
+      title: 'Login | NORIX',
+      error: 'Unable to process login. Please try again.',
+      email: req.body.email?.trim() || ''
     });
   }
 };
+
 
 
 

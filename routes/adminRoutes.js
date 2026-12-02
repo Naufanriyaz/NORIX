@@ -6,7 +6,7 @@ const {
   adminLogin,
   adminLogout,
   getUsers,
-  toggleUserStatus,
+  toggleUserStatus
 } = require('../controllers/adminController');
 
 const { requireAdmin } = require('../middlewares/auth');
@@ -46,6 +46,10 @@ router.post(
   requireAdmin,
   toggleUserStatus
 );
+
+router.get('/', (req, res) => {
+  return res.redirect('admin/login');
+});
 
 
 module.exports = router;

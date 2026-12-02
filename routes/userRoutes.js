@@ -90,35 +90,66 @@ router.post(
 );
 
 
+
 router.get('/verify-otp', async (req, res) => {
-  const { email } = req.query;
-
-  if (!email) {
-    return res.redirect('/signup');
-  }
-
   try {
-    const normalizedEmail = email.trim().toLowerCase();
+    const { email, status } = req.query;
 
-    const user = await User.findOne({
-      email: normalizedEmail,
-      otpPurpose: {
-        $in: ['signup', 'forgotPassword', 'emailChange']
-      }
-    });
+    const popupStatuses = [
+      'missing',
+      'notfound',
+      'expired',
+      'locked',
+      'invalid',
+      'emailTaken',
+      'serverError'
+    ];
 
+    const validStatus = popupStatuses.includes(status)
+      ? status
+      : '';
+
+    // Find the user only when an email is available
+    let user = null;
+
+    if (email) {
+      const normalizedEmail = email.trim().toLowerCase();
+
+      user = await User.findOne({
+        email: normalizedEmail,
+        otpPurpose: {
+          $in: ['signup', 'forgotPassword', 'emailChange']
+        }
+      });
+    }
+
+    // If user is not found, still render the page for the popup
     if (!user) {
-      return res.redirect('/signup');
+      if (!validStatus) {
+        return res.redirect('/signup');
+      }
+
+      return res.render('user/verify-otp', {
+        title: 'NORIX | Verify OTP',
+        email: email ? email.trim().toLowerCase() : '',
+        displayEmail: email ? email.trim().toLowerCase() : '',
+        otpExpiry: null,
+        status: validStatus || 'notfound',
+        otpLocked: false,
+        otpPurpose: null,
+        cartCount: 0,
+        wishlistCount: 0
+      });
     }
 
     return res.render('user/verify-otp', {
       title: 'NORIX | Verify OTP',
-      email: normalizedEmail,
+      email: user.email,
       displayEmail: user.otpPurpose === 'emailChange'
         ? user.pendingEmail
-        : normalizedEmail,
+        : user.email,
       otpExpiry: user.otpExpiry,
-      status: req.query.status || null,
+      status: validStatus,
       otpLocked: user.otpAttempts >= 5,
       otpPurpose: user.otpPurpose,
       cartCount: 0,
@@ -127,9 +158,11 @@ router.get('/verify-otp', async (req, res) => {
 
   } catch (error) {
     console.error('OTP page error:', error);
-    return res.status(500).send('Unable to load OTP page');
+
+    return res.redirect('/verify-otp?status=serverError');
   }
 });
+
 
 
 router.get('/reset-password', (req, res) => {

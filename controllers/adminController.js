@@ -92,7 +92,7 @@ const getUsers = async (req, res) => {
       );
 
       filter.$or = [
-        { name: { $regex: escapedSearch, $options: 'i' } },
+        { name: { $regex: `^${escapedSearch}`, $options: 'i' } },
         { email: { $regex: escapedSearch, $options: 'i' } },
         { phone: { $regex: escapedSearch, $options: 'i' } }
       ];
@@ -108,7 +108,7 @@ const getUsers = async (req, res) => {
 
     const users = await User.find(filter)
       .select('-password -otp')
-      .sort({ createdAt: -1    })
+      .sort({ createdAt: -1 })
       .skip((currentPage - 1) * limit)
       .limit(limit);
 
@@ -169,10 +169,9 @@ const toggleUserStatus = async (req, res) => {
 
 
 
-
 module.exports = {
   adminLogin,
   adminLogout,
   getUsers,
-  toggleUserStatus,
+  toggleUserStatus
 };

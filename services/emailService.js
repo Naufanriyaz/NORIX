@@ -1,5 +1,6 @@
 
 const nodemailer = require('nodemailer');
+const { OTP_EXPIRY_MINUTES } = require('../utils/otpHelpers');
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -19,7 +20,7 @@ const sendOTP = async (email, otp) => {
         <h2>Welcome to NORIX!</h2>
         <p>Your verification OTP is:</p>
         <h1 style="letter-spacing: 8px;">${otp}</h1>
-       <p>This OTP is valid for 5 minutes.</p>
+        <p>This OTP is valid for ${OTP_EXPIRY_MINUTES} minutes.</p>
         <p>Please do not share this code with anyone.</p>
       `
     });

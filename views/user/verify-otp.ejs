@@ -309,15 +309,31 @@
   const verifyBtn = document.getElementById('verifyBtn');
   const resendBtn = document.getElementById('resendBtn');
   const timerDisplay = document.getElementById('timer');
+  let resendSubmitting = false;
 
   const popup = document.getElementById('otpPopup');
   const popupTitle = document.getElementById('otpPopupTitle');
   const popupMessage = document.getElementById('otpPopupMessage');
   const popupClose = document.getElementById('otpPopupClose');
+  
 
 const status = <%- JSON.stringify(status || '').replace(/</g, '\\u003c') %>;
 const otpLocked = <%- JSON.stringify(!!otpLocked) %>;
 const expiryValue = <%- JSON.stringify(otpExpiry ? otpExpiry.toISOString() : null) %>;
+
+
+resendForm.addEventListener('submit', (event) => {
+  if (resendSubmitting) {
+    event.preventDefault();
+    return;
+  }
+
+  resendSubmitting = true;
+
+  resendBtn.disabled = true;
+  resendBtn.textContent = 'SENDING...';
+});
+
 
 
   function showPopup(title, message) {

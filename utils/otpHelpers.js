@@ -1,5 +1,7 @@
 const crypto = require('crypto');
 
+const OTP_EXPIRY_MINUTES = 1;
+
 const hashOTP = (otp) => {
   return crypto
     .createHash('sha256')
@@ -8,10 +10,11 @@ const hashOTP = (otp) => {
 };
 
 const getOTPExpiry = () => {
-  return new Date(Date.now() + 5 * 60 * 1000);
+  return new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 };
 
 module.exports = {
   hashOTP,
-  getOTPExpiry
+  getOTPExpiry,
+  OTP_EXPIRY_MINUTES
 };
