@@ -1,20 +1,23 @@
 
 const express = require('express');
-const User = require('../models/User');
+const router = express.Router();
+
+const User = require('../../models/User');
 const passport = require('passport');
-const { requireAuth } = require('../middlewares/auth');
+
+const { requireAuth } = require('../../middlewares/auth');
+
 const {
   addAddress,
   editAddress,
   deleteAddress,
   setDefaultAddress
-} = require('../controllers/addressController');
+} = require('../../controllers/user/addressController');
+
 const {
   uploadProfileImage: profileImageUpload,
   verifyProfileImage
-} = require('../config/multer');
-const router = express.Router();
-const { updateEmail } = require('../controllers/userController');
+} = require('../../config/multer');
 
 const {
   signup,
@@ -26,8 +29,9 @@ const {
   resetPassword,
   updateProfile,
   uploadProfileImage,
-  changePassword
-} = require('../controllers/userController');
+  changePassword,
+  updateEmail
+} = require('../../controllers/user/userController');
 
 
 

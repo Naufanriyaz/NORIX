@@ -1,5 +1,5 @@
 
-const User = require('../models/User');
+const User = require('../../models/User');
 
 const addAddress = async (req, res) => {
   try {

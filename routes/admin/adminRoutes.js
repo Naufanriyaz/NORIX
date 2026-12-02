@@ -7,9 +7,17 @@ const {
   adminLogout,
   getUsers,
   toggleUserStatus
-} = require('../controllers/adminController');
+} = require('../../controllers/admin/adminController');
 
-const { requireAdmin } = require('../middlewares/auth');
+const { requireAdmin } = require('../../middlewares/auth');
+
+const {
+  getCategories,
+  createCategory,
+  updateCategory,
+  toggleCategoryStatus,
+  deleteCategory
+} = require('../../controllers/admin/categoryController');
 
 // Admin login page
 router.get('/login', (req, res) => {
@@ -40,6 +48,35 @@ router.get('/dashboard', requireAdmin, (req, res) => {
 // Admin user management
 router.get('/users', requireAdmin, getUsers);
 
+// Admin category management
+router.get('/categories', requireAdmin, getCategories);
+
+// Create category
+router.post('/categories', requireAdmin, createCategory);
+
+// Update category
+router.post(
+  '/categories/:categoryId/update',
+  requireAdmin,
+  updateCategory
+);
+
+// List / Unlist category
+router.post(
+  '/categories/:categoryId/toggle-status',
+  requireAdmin,
+  toggleCategoryStatus
+);
+
+// Soft delete category
+router.post(
+  '/categories/:categoryId/delete',
+  requireAdmin,
+  deleteCategory
+);
+
+
+
 // Block / Unblock customer
 router.post(
   '/users/:userId/toggle-status',
@@ -47,8 +84,10 @@ router.post(
   toggleUserStatus
 );
 
+
+
 router.get('/', (req, res) => {
-  return res.redirect('admin/login');
+  return res.redirect('/admin/login');
 });
 
 

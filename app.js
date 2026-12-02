@@ -1,20 +1,22 @@
 
-require('dotenv').config();
-
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
-const connectDB = require('./config/db');
-const userRoutes = require('./routes/userRoutes');
-const adminRoutes = require('./routes/adminRoutes');
+
+const userRoutes = require('./routes/user/userRoutes');
+const adminRoutes = require('./routes/admin/adminRoutes');
+
 const User = require('./models/User');
+
 const { requireAuth, guestOnly } = require('./middlewares/auth');
+
 const passport = require('passport');
 const configurePassport = require('./config/passport');
 
 const app = express();
+
+// Configure Passport
 configurePassport(passport);
-const PORT = process.env.PORT || 3000;
 
 // View engine
 app.set('view engine', 'ejs');
@@ -24,10 +26,8 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Static files (CSS, JS, images)
+// Static files
 app.use(express.static(path.join(__dirname, 'public')));
-
-
 
 // Session configuration
 app.use(
@@ -44,8 +44,10 @@ app.use(
   })
 );
 
+// Passport initialization
 app.use(passport.initialize());
 
+// Disable browser caching for protected pages
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.set('Pragma', 'no-cache');
@@ -53,9 +55,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// Application routes
 app.use('/', userRoutes);
 app.use('/admin', adminRoutes);
-
 
 // Home page
 app.get('/', async (req, res) => {
@@ -102,27 +104,25 @@ app.get('/signup', guestOnly, (req, res) => {
   });
 });
 
-
-
+// Profile page
 app.get('/profile', requireAuth, async (req, res) => {
   try {
     const user = await User.findById(req.session.userId)
       .select('name email phone profileImage');
 
     if (!user) {
-      req.session.destroy(() => {
+      return req.session.destroy(() => {
         res.redirect('/login');
       });
-      return;
     }
 
- res.render('user/profile', {
-  title: 'NORIX | My Profile',
-  user,
-  cartCount: 0,
-  wishlistCount: 0,
-  uploadError: req.query.uploadError || null
-});
+    res.render('user/profile', {
+      title: 'NORIX | My Profile',
+      user,
+      cartCount: 0,
+      wishlistCount: 0,
+      uploadError: req.query.uploadError || null
+    });
 
   } catch (error) {
     console.error('Profile page error:', error);
@@ -130,7 +130,7 @@ app.get('/profile', requireAuth, async (req, res) => {
   }
 });
 
-
+// Forgot password page
 app.get('/forgot-password', guestOnly, (req, res) => {
   res.render('user/forgot-password', {
     title: 'Forgot Password | NORIX',
@@ -138,14 +138,5 @@ app.get('/forgot-password', guestOnly, (req, res) => {
   });
 });
 
-
-// Connect MongoDB and start server
-connectDB()
-  .then(() => {
-    app.listen(PORT, () => {
-      console.log(`NORIX server running at http://localhost:${PORT}`);
-    });
-  })
-  .catch((error) => {
-    console.error('Server startup failed:', error.message);
-  });
+// Export Express application
+module.exports = app;

@@ -1,11 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const User = require('../models/User');
+const User = require('../../models/User');
 const bcrypt = require('bcrypt');
-const { sendOTP } = require('../services/emailService');
-const { generateOTP } = require('../utils/otp');
-const { hashOTP, getOTPExpiry } = require('../utils/otpHelpers');
-const { validatePassword } = require('../utils/passwordValidator');
+const { sendOTP } = require('../../services/emailService');
+const { generateOTP } = require('../../utils/otp');
+const { hashOTP, getOTPExpiry } = require('../../utils/otpHelpers');
+const { validatePassword } = require('../../utils/passwordValidator');
 
 
 const signup = async (req, res) => {
