@@ -1,0 +1,731 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Arial,sans-serif;background:#f6f4f3;color:#292929}
+    button,input,select{font:inherit}
+
+    .sidebar{width:205px;height:100vh;position:fixed;inset:0 auto 0 0;background:#fff;border-right:1px solid #eee;display:flex;flex-direction:column;z-index:10}
+    .logo{padding:25px 20px;font-size:19px;font-weight:800;border-bottom:1px solid #eee}
+    .logo span{color:#ff6900;font-size:12px}
+    .nav-links{padding:15px 10px}
+    .nav-links a{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:4px;text-decoration:none;color:#625b57;font-size:13px;border-radius:5px}
+    .nav-links a:hover,.nav-links a.active{background:#ff6900;color:#fff}
+    .sidebar-logout-form{margin-top:auto;width:100%;padding:12px 10px;border-top:1px solid #eee}
+    .signout{width:100%;padding:12px;background:transparent;border:0;border-radius:5px;color:#625b57;text-align:left;cursor:pointer}
+    .signout:hover{background:#fff0e5;color:#ff6900}
+
+    .main{margin-left:205px;min-height:100vh;min-width:0}
+    .topbar{min-height:70px;background:#fff;border-bottom:1px solid #eee;padding:0 25px;display:flex;justify-content:space-between;align-items:center}
+    .global-search{width:280px;padding:11px 14px;border:0;outline:0;background:#f5f3f2;border-radius:5px;font-size:12px}
+    .admin-info{text-align:right;font-size:11px}
+    .admin-info strong{display:block;margin-bottom:4px}
+    .admin-info span{color:#888}
+
+    .content{padding:25px}
+    .breadcrumb{font-size:10px;color:#ff6900;font-weight:bold;letter-spacing:.5px;margin-bottom:10px}
+    .heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:22px}
+    .heading h1{font-size:27px;margin-bottom:8px}
+    .heading p{font-size:12px;color:#888}
+
+    .add-product-btn,.search-btn,.clear-btn,.page-btn{
+      display:inline-block;padding:11px 15px;border:0;border-radius:5px;
+      text-decoration:none;font-size:11px;font-weight:bold;white-space:nowrap;cursor:pointer
+    }
+    .add-product-btn,.search-btn,.page-btn{background:#ff6900;color:#fff}
+    .add-product-btn:hover,.search-btn:hover,.page-btn:hover{background:#e65e00}
+    .clear-btn{background:#f0edeb;color:#444}
+
+    .alert{padding:12px 15px;border-radius:5px;font-size:12px;margin-bottom:15px}
+    .success-alert{background:#e1f8ed;color:#08784e}
+    .error-alert{background:#ffe6e3;color:#bd3025}
+
+    .summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+    .summary-card{background:#fff;border:1px solid #eee;border-radius:5px;padding:12px 16px;font-size:11px}
+    .summary-card strong{margin-left:8px;font-size:14px}
+    .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
+    .total-dot{background:#777}
+    .active-dot{background:#00a879}
+    .inactive-dot{background:#d98b25}
+
+    .product-panel{background:#fff;border:1px solid #eee;border-radius:6px;overflow:hidden}
+    .toolbar{padding:18px;border-bottom:1px solid #eee}
+    .filter-form{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+    .search-input,.filter-select{padding:12px;background:#f5f3f2;border:1px solid transparent;outline:0;border-radius:5px;font-size:12px;min-width:0}
+    .search-input{flex:1;min-width:180px}
+    .filter-select{min-width:145px;cursor:pointer}
+    .search-input:focus,.filter-select:focus{border-color:#ff6900}
+
+    .product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:18px}
+    .product-card{min-width:0;border:1px solid #eee;border-radius:8px;overflow:hidden;background:#fff;transition:box-shadow .2s,transform .2s}
+    .product-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.07);transform:translateY(-2px)}
+
+    .product-photo{height:190px;background:#f7f6f5;display:flex;align-items:center;justify-content:center;position:relative;padding:15px}
+    .product-photo img{width:100%;height:100%;object-fit:contain}
+    .photo-placeholder{font-size:42px;color:#ff6900}
+
+    .status-pill{position:absolute;top:12px;left:12px;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:bold;text-transform:uppercase}
+    .listed{background:#d8f8eb;color:#00875c}
+    .unlisted{background:#fff0df;color:#b66a0a}
+    .category-pill{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.93);color:#625b57;padding:6px 9px;border-radius:20px;font-size:9px;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+    .product-details{padding:15px}
+    .product-brand{color:#999;font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .product-name{font-size:14px;line-height:1.4;min-height:39px;margin-bottom:10px}
+    .price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .selling-price{font-size:17px;font-weight:800}
+    .regular-price{font-size:11px;color:#999;text-decoration:line-through}
+    .discount{font-size:10px;color:#00875c;font-weight:bold}
+
+    .meta-row{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #f0eeed;color:#777;font-size:10px}
+    .meta-row strong{color:#333}
+    .stock-low{color:#b66a0a!important}
+    .stock-out{color:#bd3025!important}
+
+    .card-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 15px 15px}
+    .action-link,.action-button{display:inline-flex;justify-content:center;align-items:center;padding:9px 5px;border:0;border-radius:5px;text-decoration:none;font-size:10px;font-weight:bold;cursor:pointer}
+    .view-btn{background:#f0edeb;color:#444}
+    .edit-btn{background:#fff0e5;color:#d95700}
+    .delete-btn{background:#ffe6e3;color:#bd3025}
+
+    .stock-row{padding:0 15px 10px}
+    .stock-update-btn{width:100%;padding:10px;border:1px solid #ff6900;border-radius:5px;background:#fff7f1;color:#e65e00;font-size:10px;font-weight:bold;cursor:pointer}
+    .stock-update-btn:hover{background:#ff6900;color:#fff}
+
+    .listing-row{padding:0 15px 15px}
+    .listing-btn{width:100%;padding:9px;border:1px solid #eee;border-radius:5px;background:#fff;color:#555;font-size:10px;font-weight:bold;cursor:pointer}
+    .listing-btn:hover{border-color:#ff6900;color:#ff6900}
+
+    .empty{grid-column:1/-1;text-align:center;padding:55px 20px;color:#888;line-height:1.8}
+    .pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px;border-top:1px solid #eee}
+    .page-info{font-size:11px;color:#666}
+    .page-actions{display:flex;gap:8px}
+    .page-btn.disabled{background:#eee;color:#999;pointer-events:none}
+
+    .modal-overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;z-index:1000;padding:15px;backdrop-filter:blur(3px)}
+    .modal-overlay.show{display:flex}
+    .modal{background:#fff;width:100%;max-width:390px;padding:28px;border-radius:10px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .modal-icon{width:52px;height:52px;margin:0 auto 16px;border-radius:50%;background:#ffe6e3;color:#bd3025;display:flex;justify-content:center;align-items:center;font-size:22px}
+    .modal h2{font-size:19px;margin-bottom:8px}
+    .modal p{color:#777;font-size:12px;line-height:1.7;margin:12px 0 22px}
+    .modal-actions{display:flex;justify-content:center;gap:10px}
+    .secondary-btn,.confirm-btn{padding:11px 17px;border:0;border-radius:5px;font-size:11px;font-weight:bold;cursor:pointer}
+    .secondary-btn{background:#eee;color:#444}
+    .confirm-btn{background:#bd3025;color:#fff}
+    body.modal-open{overflow:hidden}
+
+    /* Stock modal */
+    .stock-modal{text-align:left;max-width:420px}
+    .stock-modal h2{text-align:left}
+    .stock-modal label{display:block;margin:15px 0 7px;font-size:12px;font-weight:bold}
+    .stock-modal select,.stock-modal input{width:100%;padding:11px;border:1px solid #ddd;border-radius:5px;outline:none;font-size:12px}
+    .stock-modal select:focus,.stock-modal input:focus{border-color:#ff6900}
+    .current-stock{margin-top:12px;padding:12px;background:#f6f4f3;border-radius:5px;font-size:12px}
+    .stock-modal .modal-actions{margin-top:22px}
+
+    @media(max-width:1200px){
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:850px){
+      .sidebar{width:165px}
+      .main{margin-left:165px}
+      .content{padding:18px}
+    }
+    @media(max-width:650px){
+      .sidebar{width:125px}
+      .logo{padding:18px 10px;font-size:15px}
+      .nav-links{padding:10px 6px}
+      .nav-links a{padding:10px 7px;font-size:10px}
+      .main{margin-left:125px}
+      .topbar{padding:10px;gap:8px}
+      .global-search{width:50%;min-width:0;font-size:10px}
+      .admin-info{min-width:0;font-size:10px;overflow-wrap:anywhere}
+      .admin-info span{display:inline-block;max-width:110px;overflow-wrap:anywhere}
+      .content{padding:13px 9px}
+      .heading{align-items:flex-start;flex-direction:column}
+      .heading h1{font-size:22px}
+      .summary{display:grid;grid-template-columns:1fr}
+      .toolbar{padding:12px}
+      .filter-form{align-items:stretch}
+      .search-input{flex-basis:100%}
+      .filter-select{flex:1;min-width:100px}
+      .product-grid{grid-template-columns:1fr;padding:10px;gap:12px}
+      .product-photo{height:210px}
+      .pagination{flex-direction:column}
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">NORIX <span>// ADMIN</span></div>
+
+    <nav class="nav-links">
+      <a href="/admin/dashboard">▦ Dashboard</a>
+      <a href="/admin/products" class="active">🎮 Products</a>
+      <a href="#">▤ Orders</a>
+      <a href="/admin/users">♙ Users</a>
+      <a href="/admin/categories">▧ Categories</a>
+      <a href="#">▤ Coupons</a>
+      <a href="#">⚑ Banners</a>
+      <a href="#">▥ Sales Report</a>
+      <a href="#">◇ Offers</a>
+      <a href="#">⚙ Settings</a>
+    </nav>
+
+    <form action="/admin/logout" method="POST" class="sidebar-logout-form" id="productLogoutForm">
+      <button type="button" class="signout" id="openLogout">⇥ &nbsp; Sign Out</button>
+    </form>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <input type="search" class="global-search" placeholder="⌕ Search admin, orders, SKUs..." aria-label="Global search">
+      <div class="admin-info">
+        <strong>Superadmin</strong>
+        <span><%= admin.email %></span>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <div class="breadcrumb">DIRECTORY // CATALOGUE ● PRODUCT MANAGEMENT</div>
+
+      <div class="heading">
+        <div>
+          <h1>Product Management</h1>
+          <p>Manage gaming products, variants, stock, pricing, and visibility.</p>
+        </div>
+        <a href="/admin/products/add" class="add-product-btn">+ ADD PRODUCT</a>
+      </div>
+
+      <% if (success) { %>
+        <div class="alert success-alert"><%= success %></div>
+      <% } %>
+
+      <% if (error) { %>
+        <div class="alert error-alert"><%= error %></div>
+      <% } %>
+
+      <div class="summary">
+        <div class="summary-card">
+          <span class="dot total-dot"></span>
+          Total products: <strong><%= totalProducts %></strong>
+        </div>
+
+        <div class="summary-card">
+          <span class="dot active-dot"></span>
+          Listed on this page:
+          <strong><%= products.filter(product => product.isListed).length %></strong>
+        </div>
+
+        <div class="summary-card">
+          <span class="dot inactive-dot"></span>
+          Unlisted on this page:
+          <strong><%= products.filter(product => !product.isListed).length %></strong>
+        </div>
+      </div>
+
+      <section class="product-panel">
+
+        <div class="toolbar">
+          <form action="/admin/products" method="GET" class="filter-form">
+
+            <input
+              type="search"
+              name="search"
+              class="search-input"
+              placeholder="⌕ Search product name or SKU..."
+              value="<%= search %>"
+            >
+
+            <select name="category" class="filter-select">
+              <option value="">All Categories</option>
+              <% categories.forEach(category => { %>
+                <option
+                  value="<%= category._id %>"
+                  <%= String(selectedCategory) === String(category._id) ? 'selected' : '' %>
+                >
+                  <%= category.name %>
+                </option>
+              <% }) %>
+            </select>
+
+            <select name="status" class="filter-select">
+              <option value="">All Status</option>
+              <option value="listed" <%= selectedStatus === 'listed' ? 'selected' : '' %>>Listed</option>
+              <option value="unlisted" <%= selectedStatus === 'unlisted' ? 'selected' : '' %>>Unlisted</option>
+            </select>
+
+            <select name="sort" class="filter-select">
+              <option value="newest" <%= selectedSort === 'newest' ? 'selected' : '' %>>Newest First</option>
+              <option value="oldest" <%= selectedSort === 'oldest' ? 'selected' : '' %>>Oldest First</option>
+              <option value="priceLow" <%= selectedSort === 'priceLow' ? 'selected' : '' %>>Price: Low to High</option>
+              <option value="priceHigh" <%= selectedSort === 'priceHigh' ? 'selected' : '' %>>Price: High to Low</option>
+              <option value="nameAZ" <%= selectedSort === 'nameAZ' ? 'selected' : '' %>>Name: A to Z</option>
+              <option value="nameZA" <%= selectedSort === 'nameZA' ? 'selected' : '' %>>Name: Z to A</option>
+            </select>
+
+            <button type="submit" class="search-btn">APPLY</button>
+
+            <% if (search || selectedCategory || selectedStatus || selectedSort !== 'newest') { %>
+              <a href="/admin/products" class="clear-btn">RESET ✕</a>
+            <% } %>
+
+          </form>
+        </div>
+
+        <div class="product-grid">
+
+          <% if (products.length) { %>
+
+            <% products.forEach(product => {
+              const variants = product.variants || [];
+              const activeVariants = variants.filter(variant => variant.isActive !== false);
+              const totalStock = activeVariants.reduce((sum, variant) => sum + (Number(variant.stock) || 0), 0);
+              const prices = activeVariants.map(variant => Number(variant.price)).filter(Number.isFinite);
+              const regularPrices = activeVariants.map(variant => Number(variant.regularPrice)).filter(Number.isFinite);
+              const minPrice = prices.length ? Math.min(...prices) : null;
+              const maxPrice = prices.length ? Math.max(...prices) : null;
+              const minRegularPrice = regularPrices.length ? Math.min(...regularPrices) : null;
+              const primaryImage = (product.images || []).find(image => image.isPrimary) || (product.images || [])[0];
+              const discount = minPrice !== null && minRegularPrice !== null && minRegularPrice > minPrice
+                ? Math.round((minRegularPrice - minPrice) / minRegularPrice * 100) : 0;
+            %>
+
+              <article class="product-card">
+
+                <div class="product-photo">
+
+                  <% if (primaryImage?.url) { %>
+                    <img
+                      src="<%= primaryImage.url %>"
+                      alt="<%= primaryImage.alt || product.name %>"
+                      loading="lazy"
+                    >
+                  <% } else { %>
+                    <div class="photo-placeholder">🎮</div>
+                  <% } %>
+
+                  <span class="status-pill <%= product.isListed ? 'listed' : 'unlisted' %>">
+                    <%= product.isListed ? 'Listed' : 'Unlisted' %>
+                  </span>
+
+                  <span class="category-pill">
+                    <%= product.category?.name || 'Uncategorized' %>
+                  </span>
+
+                </div>
+
+                <div class="product-details">
+
+                  <div class="product-brand">NORIX</div>
+                  <h3 class="product-name"><%= product.name %></h3>
+
+                  <div class="price-row">
+
+                    <% if (minPrice !== null) { %>
+
+                      <span class="selling-price">
+                        ₹<%= minPrice.toLocaleString('en-IN') %><%= maxPrice !== minPrice ? ' – ₹' + maxPrice.toLocaleString('en-IN') : '' %>
+                      </span>
+
+                      <% if (minRegularPrice !== null && minRegularPrice > minPrice) { %>
+                        <span class="regular-price">
+                          ₹<%= minRegularPrice.toLocaleString('en-IN') %>
+                        </span>
+                        <span class="discount"><%= discount %>% OFF</span>
+                      <% } %>
+
+                    <% } else { %>
+
+                      <span class="selling-price">Price unavailable</span>
+
+                    <% } %>
+
+                  </div>
+
+                  <div class="meta-row">
+                    <span>Active variants</span>
+                    <strong><%= activeVariants.length %></strong>
+                  </div>
+
+                  <div class="meta-row">
+                    <span>Available stock</span>
+                    <strong class="<%= totalStock === 0 ? 'stock-out' : totalStock <= 5 ? 'stock-low' : '' %>">
+                      <%= totalStock === 0 ? 'Out of stock' : totalStock %>
+                    </strong>
+                  </div>
+
+                </div>
+
+                <div class="card-actions">
+
+                  <a class="action-link view-btn" href="/admin/products/<%= product._id %>/view">
+                    VIEW
+                  </a>
+
+                  <a class="action-link edit-btn" href="/admin/products/<%= product._id %>/edit">
+                    EDIT
+                  </a>
+
+                  <button
+                    type="button"
+                    class="action-button delete-btn"
+                    data-action-url="/admin/products/<%= product._id %>/delete"
+                    data-action-title="Delete Product?"
+                    data-action-message="This product will be hidden from the admin product list and customer store. Its database record will be retained."
+                    data-action-label="YES, DELETE"
+                  >
+                    DELETE
+                  </button>
+
+                </div>
+
+                <!-- UPDATE STOCK BUTTON -->
+                <div class="stock-row">
+
+                  <button
+                    type="button"
+                    class="stock-update-btn"
+                    data-product-id="<%= product._id %>"
+                    data-product-name="<%= product.name %>"
+                    data-variants="<%= JSON.stringify(variants.map(variant => ({
+                      id: variant._id,
+                      sku: variant.sku,
+                      stock: variant.stock
+                    }))) %>"
+                  >
+                    UPDATE STOCK
+                  </button>
+
+                </div>
+
+                <div class="listing-row">
+
+                  <button
+                    type="button"
+                    class="listing-btn"
+                    data-action-url="/admin/products/<%= product._id %>/toggle-status"
+                    data-action-title="<%= product.isListed ? 'Unlist Product?' : 'List Product?' %>"
+                    data-action-message="<%= product.isListed ? 'This product will be hidden from the customer store.' : 'This product will become visible in the customer store.' %>"
+                    data-action-label="<%= product.isListed ? 'YES, UNLIST' : 'YES, LIST' %>"
+                  >
+                    <%= product.isListed ? 'UNLIST PRODUCT' : 'LIST PRODUCT' %>
+                  </button>
+
+                </div>
+
+              </article>
+
+            <% }) %>
+
+          <% } else { %>
+
+            <div class="empty">
+              <h3>No products found</h3>
+              <p>Try changing your search or filter options.</p>
+            </div>
+
+          <% } %>
+
+        </div>
+
+        <div class="pagination">
+
+          <div class="page-info">
+            Page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong>
+            &nbsp; | &nbsp;
+            <strong><%= totalProducts %></strong> products
+          </div>
+
+          <div class="page-actions">
+
+            <% const params = new URLSearchParams();
+               if (search) params.set('search', search);
+               if (selectedCategory) params.set('category', selectedCategory);
+               if (selectedStatus) params.set('status', selectedStatus);
+               if (selectedSort) params.set('sort', selectedSort);
+
+               const prev = new URLSearchParams(params);
+               prev.set('page', Math.max(1, currentPage - 1));
+
+               const next = new URLSearchParams(params);
+               next.set('page', Math.min(totalPages, currentPage + 1));
+            %>
+
+            <a
+              href="/admin/products?<%= prev.toString() %>"
+              class="page-btn <%= currentPage <= 1 ? 'disabled' : '' %>"
+            >
+              ← PREVIOUS
+            </a>
+
+            <a
+              href="/admin/products?<%= next.toString() %>"
+              class="page-btn <%= currentPage >= totalPages ? 'disabled' : '' %>"
+            >
+              NEXT →
+            </a>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <!-- LOGOUT MODAL -->
+  <div class="modal-overlay" id="logoutModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+      <div class="modal-icon">⇥</div>
+      <h2 id="logoutTitle">Sign Out?</h2>
+      <p>Are you sure you want to sign out from the NORIX admin panel?</p>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="cancelLogout">CANCEL</button>
+        <button type="button" class="confirm-btn" id="confirmLogout">YES, SIGN OUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT ACTION MODAL -->
+  <div class="modal-overlay" id="productActionModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="productActionTitle">
+      <div class="modal-icon">!</div>
+      <h2 id="productActionTitle">Confirm product action?</h2>
+      <p id="productActionMessage"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="cancelProductAction">CANCEL</button>
+        <button type="button" class="confirm-btn" id="confirmProductAction">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <form id="productActionForm" method="POST" hidden></form>
+
+  <!-- UPDATE STOCK MODAL -->
+  <div class="modal-overlay" id="stockModal">
+    <div class="modal stock-modal" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
+
+      <h2 id="stockModalTitle">Update Product Stock</h2>
+      <p id="stockProductName"></p>
+
+      <form id="stockForm" method="POST">
+
+        <label for="stockVariant">Select Variant / SKU</label>
+
+        <select id="stockVariant" name="variantId" required>
+          <option value="">Select a variant</option>
+        </select>
+
+        <div class="current-stock">
+          Current Stock:
+          <strong id="currentStock">--</strong>
+        </div>
+
+        <label for="newStock">New Stock Quantity</label>
+
+        <input
+          type="number"
+          id="newStock"
+          name="stock"
+          min="0"
+          step="1"
+          required
+          placeholder="Enter new stock quantity"
+        >
+
+        <div class="modal-actions">
+
+          <button type="button" class="secondary-btn" id="cancelStock">
+            CANCEL
+          </button>
+
+          <button type="submit" class="confirm-btn" style="background:#ff6900">
+            SAVE STOCK
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+
+    // LOGOUT MODAL
+    const logoutModal = document.getElementById('logoutModal');
+    const logoutForm = document.getElementById('productLogoutForm');
+
+    const closeLogout = () => {
+      logoutModal.classList.remove('show');
+      document.body.classList.remove('modal-open');
+    };
+
+    document.getElementById('openLogout').addEventListener('click', () => {
+      logoutModal.classList.add('show');
+      document.body.classList.add('modal-open');
+    });
+
+    document.getElementById('cancelLogout').addEventListener('click', closeLogout);
+
+    document.getElementById('confirmLogout').addEventListener('click', () => {
+      logoutForm.submit();
+    });
+
+    logoutModal.addEventListener('click', event => {
+      if (event.target === logoutModal) closeLogout();
+    });
+
+
+    // PRODUCT ACTION MODAL
+    const actionModal = document.getElementById('productActionModal');
+    const actionForm = document.getElementById('productActionForm');
+    const actionTitle = document.getElementById('productActionTitle');
+    const actionMessage = document.getElementById('productActionMessage');
+    const confirmAction = document.getElementById('confirmProductAction');
+
+    let pendingUrl = '';
+
+    document.querySelectorAll('[data-action-url]').forEach(button => {
+
+      button.addEventListener('click', () => {
+
+        pendingUrl = button.dataset.actionUrl;
+
+        actionTitle.textContent = button.dataset.actionTitle;
+        actionMessage.textContent = button.dataset.actionMessage;
+        confirmAction.textContent = button.dataset.actionLabel;
+
+        confirmAction.style.background = pendingUrl.endsWith('/delete')
+          ? '#bd3025'
+          : '#ff6900';
+
+        actionModal.classList.add('show');
+        document.body.classList.add('modal-open');
+
+      });
+
+    });
+
+    const closeAction = () => {
+      actionModal.classList.remove('show');
+      document.body.classList.remove('modal-open');
+      pendingUrl = '';
+    };
+
+    document.getElementById('cancelProductAction').addEventListener('click', closeAction);
+
+    confirmAction.addEventListener('click', () => {
+
+      if (!pendingUrl) return;
+
+      actionForm.action = pendingUrl;
+      actionForm.submit();
+
+    });
+
+    actionModal.addEventListener('click', event => {
+      if (event.target === actionModal) closeAction();
+    });
+
+
+    // UPDATE STOCK MODAL
+    const stockModal = document.getElementById('stockModal');
+    const stockForm = document.getElementById('stockForm');
+    const stockVariant = document.getElementById('stockVariant');
+    const currentStock = document.getElementById('currentStock');
+    const newStock = document.getElementById('newStock');
+
+    document.querySelectorAll('.stock-update-btn').forEach(button => {
+
+      button.addEventListener('click', () => {
+
+        const productId = button.dataset.productId;
+        const productName = button.dataset.productName;
+        const variants = JSON.parse(button.dataset.variants);
+
+        document.getElementById('stockProductName').textContent = productName;
+
+        stockForm.action = `/admin/products/${productId}/update-stock`;
+
+        stockVariant.innerHTML = '<option value="">Select a variant</option>';
+
+        variants.forEach(variant => {
+
+          const option = document.createElement('option');
+
+          option.value = variant.id;
+          option.textContent = variant.sku;
+          option.dataset.stock = variant.stock;
+
+          stockVariant.appendChild(option);
+
+        });
+
+        currentStock.textContent = '--';
+        newStock.value = '';
+
+        stockModal.classList.add('show');
+        document.body.classList.add('modal-open');
+
+      });
+
+    });
+
+    stockVariant.addEventListener('change', () => {
+
+      const selectedOption = stockVariant.selectedOptions[0];
+
+      if (!selectedOption || !selectedOption.value) {
+        currentStock.textContent = '--';
+        newStock.value = '';
+        return;
+      }
+
+      currentStock.textContent = selectedOption.dataset.stock;
+      newStock.value = selectedOption.dataset.stock;
+
+    });
+
+    const closeStockModal = () => {
+      stockModal.classList.remove('show');
+      document.body.classList.remove('modal-open');
+    };
+
+    document.getElementById('cancelStock').addEventListener('click', closeStockModal);
+
+    stockModal.addEventListener('click', event => {
+      if (event.target === stockModal) closeStockModal();
+    });
+
+
+    // ESCAPE KEY
+    document.addEventListener('keydown', event => {
+
+      if (event.key === 'Escape') {
+        closeLogout();
+        closeAction();
+        closeStockModal();
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>

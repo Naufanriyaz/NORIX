@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{--orange:#ff6900;--orange-light:#fff1e8;--border:#e5e5e5;--muted:#777;--text:#222}
+    body{font-family:Arial,sans-serif;background:#f7f7f7;color:var(--text);font-size:14px}
+    .layout{display:flex;min-height:100vh}.sidebar{width:220px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);padding:24px 14px}
+    .logo{font-size:25px;font-weight:800;letter-spacing:1px;margin:0 10px 38px}.logo span{color:var(--orange)}
+    .nav-label{font-size:10px;color:#999;font-weight:700;letter-spacing:1px;margin:22px 10px 9px}
+    .nav-link{display:block;text-decoration:none;color:#555;padding:11px 12px;border-radius:6px;margin:3px 0;font-size:13px}
+    .nav-link:hover,.nav-link.active{background:var(--orange-light);color:var(--orange);font-weight:600}
+    .main{flex:1;min-width:0}.topbar{height:62px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+    .topbar-title{font-size:12px;color:var(--muted)}.admin-info{font-size:12px;font-weight:600}
+    .content{max-width:1450px;margin:auto;padding:22px 28px}.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+    .page-heading h1{font-size:22px;margin-bottom:4px}.page-heading p{font-size:12px;color:var(--muted)}
+    .back-btn,.cancel-btn{display:inline-block;text-decoration:none;color:#444;background:#fff;border:1px solid var(--border);padding:9px 13px;border-radius:5px;font-size:12px}
+    .form-section{background:#fff;border:1px solid var(--border);border-radius:7px;padding:16px;margin-bottom:12px}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+    .section-heading h2{font-size:14px}.section-heading p{font-size:11px;color:var(--muted);margin-top:3px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px}
+    .form-group{display:flex;flex-direction:column;gap:6px;min-width:0}.form-group.full{grid-column:1/-1}
+    label{font-size:12px;font-weight:600}.required{color:#e53935}
+    input,select,textarea{width:100%;min-width:0;padding:9px 10px;border:1px solid #d8d8d8;border-radius:5px;background:#fff;color:#333;font:12px Arial,sans-serif;outline:none}
+    input:focus,select:focus,textarea:focus{border-color:var(--orange)}textarea{min-height:66px;resize:vertical}
+    .help-text{font-size:10px;color:#888;line-height:1.4}
+    .status-options{display:flex;align-items:center;gap:22px;min-height:34px;flex-wrap:wrap}.status-options label{display:flex;align-items:center;gap:7px;font-weight:400;cursor:pointer}.status-options input{width:auto;accent-color:var(--orange)}
+    .upload-area{display:flex;align-items:center;justify-content:center;gap:10px;border:1px dashed #cfcfcf;border-radius:5px;padding:13px;text-align:center;cursor:pointer;color:#555;background:#fff}
+    .upload-area:hover{border-color:var(--orange);background:#fffaf6}.upload-area strong{font-size:12px}.upload-area p{font-size:10px;color:#888;margin-top:3px}
+    .image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,90px));gap:8px;margin-top:9px}
+    .image-preview{position:relative;height:75px;border:1px solid var(--border);border-radius:5px;overflow:hidden;background:#f7f7f7}.image-preview img{width:100%;height:100%;object-fit:cover}
+    .remove-image{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;border-radius:50%;background:#fff;color:#c22;cursor:pointer;padding:0}
+    .primary-label{position:absolute;bottom:0;left:0;right:0;background:var(--orange);color:#fff;font-size:9px;padding:3px;text-align:center}
+    .variant-card{border:1px solid var(--border);border-radius:5px;padding:12px;margin-bottom:9px}.variant-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.variant-header h3{font-size:12px}
+    .remove-btn,.attribute-row button,.spec-row button{border:0;background:#fff0ef;color:#c33;border-radius:4px;padding:7px 9px;cursor:pointer;font-size:11px}
+    .attribute-block{margin-top:10px}.attribute-row,.spec-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:7px 0}
+    .small-btn,.add-btn{border:1px solid #ffd1b5;background:#fff;color:var(--orange);padding:8px 11px;border-radius:5px;cursor:pointer;font-size:11px;font-weight:600}
+    .add-btn{background:var(--orange);color:#fff;border-color:var(--orange)}.variant-image-input{padding:7px}
+    .action-bar{display:flex;justify-content:flex-end;gap:9px;padding:12px 0 22px}
+    .save-btn{background:var(--orange);color:#fff;border:1px solid var(--orange);padding:9px 16px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer}
+    .save-btn:hover,.add-btn:hover{background:#e85e00}.save-btn:disabled{opacity:.65;cursor:not-allowed}
+    .error-message{background:#fff0ef;border:1px solid #ffc9c5;color:#b42318;padding:10px 12px;border-radius:5px;margin-bottom:12px;font-size:12px}
+    .empty-note{font-size:11px;color:#888;padding:8px 0}
+    @media(max-width:850px){.sidebar{width:175px}.content{padding:18px}.topbar{padding:0 18px}}
+    @media(max-width:620px){.sidebar{display:none}.content{padding:14px 10px}.topbar{padding:0 12px}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.page-heading{align-items:flex-start}.page-heading h1{font-size:19px}.form-section{padding:12px}.attribute-row,.spec-row{grid-template-columns:1fr}.section-heading{align-items:flex-start}.status-options{gap:12px}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo">NO<span>RIX</span></div>
+    <div class="nav-label">MAIN MENU</div>
+    <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+    <a href="/admin/users" class="nav-link">Users</a>
+    <a href="/admin/categories" class="nav-link">Categories</a>
+    <a href="/admin/products" class="nav-link active">Products</a>
+    <div class="nav-label">ACCOUNT</div>
+    <a href="#" class="nav-link" id="logoutLink">Logout</a>
+    <form id="logoutForm" action="/admin/logout" method="POST" style="display:none"></form>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">Admin / Products / Edit Product</div>
+      <div class="admin-info">Administrator</div>
+    </header>
+
+    <div class="content">
+      <div class="page-heading">
+        <div>
+          <h1>Edit Product</h1>
+          <p>Update product details for the NORIX store.</p>
+        </div>
+        <a href="/admin/products" class="back-btn">← Back to Products</a>
+      </div>
+
+      <% if (error) { %><div class="error-message"><%= error %></div><% } %>
+
+      <form id="productForm" action="/admin/products/<%= product._id %>/edit" method="POST" enctype="multipart/form-data">
+        <section class="form-section">
+          <div class="section-heading"><div><h2>Product Details</h2></div></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Product Name <span class="required">*</span></label>
+              <input type="text" name="name" value="<%= product.name %>" minlength="2" maxlength="150" required>
+            </div>
+            <div class="form-group">
+              <label>Category <span class="required">*</span></label>
+              <select name="category" required>
+                <option value="">Select category</option>
+                <% categories.forEach(category => { %>
+                  <option value="<%= category._id %>" <%= String(product.category?._id || product.category) === String(category._id) ? 'selected' : '' %>><%= category.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Product Status</label>
+              <div class="status-options">
+                <label><input type="radio" name="isListed" value="true" <%= product.isListed ? 'checked' : '' %>> List <span class="help-text">(Visible on store)</span></label>
+                <label><input type="radio" name="isListed" value="false" <%= !product.isListed ? 'checked' : '' %>> Unlist <span class="help-text">(Hidden from store)</span></label>
+              </div>
+            </div>
+            <div class="form-group full">
+              <label>Description <span class="required">*</span></label>
+              <textarea name="description" maxlength="3000" required><%= product.description %></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <div><h2>Product Images <span class="required">*</span></h2><p>Keep existing images or upload additional JPG, PNG or WEBP images · Maximum 5 MB each</p></div>
+          </div>
+          <div class="image-grid" id="existingProductImages">
+            <% (product.images || []).forEach((image, index) => { %>
+              <div class="image-preview existing-product-image">
+                <img src="<%= image.url %>" alt="<%= image.alt || product.name %>">
+                <input type="hidden" name="existingImages[<%= index %>][filename]" value="<%= image.filename %>">
+                <input type="hidden" name="existingImages[<%= index %>][url]" value="<%= image.url %>">
+                <input type="hidden" name="existingImages[<%= index %>][alt]" value="<%= image.alt || product.name %>">
+                <button type="button" class="remove-image remove-existing-image" aria-label="Remove image">×</button>
+                <% if (index === 0) { %><div class="primary-label">CURRENT PRIMARY</div><% } %>
+              </div>
+            <% }) %>
+          </div>
+          <label class="upload-area" for="productImages" style="margin-top:10px">
+            <div><strong>＋ Upload additional images</strong><p>New images will be added after retained images</p></div>
+          </label>
+          <input type="file" id="productImages" name="productImages" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <div class="image-grid" id="newProductImagePreview"></div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <div><h2>Variants</h2><p>Update SKU, price, stock, attributes and variant images.</p></div>
+            <button type="button" class="add-btn" id="addVariantBtn">+ Add Variant</button>
+          </div>
+          <div id="variantsContainer">
+            <% (product.variants || []).forEach((variant, index) => { %>
+              <div class="variant-card" data-variant-index="<%= index %>">
+                <div class="variant-header">
+                  <h3>Variant <%= index + 1 %></h3>
+                  <button type="button" class="remove-btn remove-variant">Remove Variant</button>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>SKU <span class="required">*</span></label>
+                    <input type="text" name="variants[<%= index %>][sku]" value="<%= variant.sku %>" maxlength="100" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Selling Price (₹) <span class="required">*</span></label>
+                    <input type="number" name="variants[<%= index %>][price]" value="<%= variant.price %>" min="0.01" step="0.01" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Regular Price (₹) <span class="required">*</span></label>
+                    <input type="number" name="variants[<%= index %>][regularPrice]" value="<%= variant.regularPrice %>" min="0.01" step="0.01" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Stock Quantity <span class="required">*</span></label>
+                    <input type="number" name="variants[<%= index %>][stock]" value="<%= variant.stock %>" min="0" step="1" required>
+                  </div>
+                  <div class="form-group">
+                    <label>Variant Status</label>
+                    <select name="variants[<%= index %>][isActive]">
+                      <option value="true" <%= variant.isActive !== false ? 'selected' : '' %>>Active</option>
+                      <option value="false" <%= variant.isActive === false ? 'selected' : '' %>>Inactive</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="attribute-block">
+                  <label>Variant Attributes</label>
+                  <p class="help-text" style="margin:7px 0 10px">Example: Color - Black, Connectivity - Wireless</p>
+                  <div class="attributes-container">
+                    <% (variant.attributes || []).forEach((attribute, attributeIndex) => { %>
+                      <div class="attribute-row">
+                        <input class="attribute-name" type="text" name="variants[<%= index %>][attributes][<%= attributeIndex %>][name]" value="<%= attribute.name %>" placeholder="Attribute name">
+                        <input class="attribute-value" type="text" name="variants[<%= index %>][attributes][<%= attributeIndex %>][value]" value="<%= attribute.value %>" placeholder="Attribute value">
+                        <button type="button" class="remove-attribute" aria-label="Remove attribute">×</button>
+                      </div>
+                    <% }) %>
+                  </div>
+                  <button type="button" class="small-btn add-attribute">+ Add Attribute</button>
+                </div>
+
+                <div class="form-group" style="margin-top:16px">
+                  <label>Existing Variant Images</label>
+                  <div class="image-grid existing-variant-images">
+                    <% (variant.images || []).forEach((image, imageIndex) => { %>
+                      <div class="image-preview existing-variant-image">
+                        <img src="<%= image.url %>" alt="<%= image.alt || product.name %>">
+                        <input type="hidden" name="variants[<%= index %>][existingImages][<%= imageIndex %>][filename]" value="<%= image.filename %>">
+                        <input type="hidden" name="variants[<%= index %>][existingImages][<%= imageIndex %>][url]" value="<%= image.url %>">
+                        <input type="hidden" name="variants[<%= index %>][existingImages][<%= imageIndex %>][alt]" value="<%= image.alt || product.name %>">
+                        <button type="button" class="remove-image remove-existing-variant-image" aria-label="Remove image">×</button>
+                      </div>
+                    <% }) %>
+                  </div>
+                  <label class="help-text" style="margin-top:8px">Upload additional variant images</label>
+                  <input type="file" name="variantImages[<%= index %>]" class="variant-image-input" accept="image/jpeg,image/png,image/webp" multiple>
+                  <div class="image-grid new-variant-preview"></div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <div class="section-heading">
+            <div><h2>Specifications</h2><p>Update product technical details.</p></div>
+            <button type="button" class="small-btn" id="addSpecificationBtn">+ Add Specification</button>
+          </div>
+          <div id="specificationsContainer">
+            <% (product.specifications || []).forEach((specification, index) => { %>
+              <div class="spec-row">
+                <input type="text" name="specifications[<%= index %>][name]" value="<%= specification.name %>" placeholder="Specification name">
+                <input type="text" name="specifications[<%= index %>][value]" value="<%= specification.value %>" placeholder="Specification value">
+                <button type="button" class="remove-specification" aria-label="Remove specification">×</button>
+              </div>
+            <% }) %>
+          </div>
+        </section>
+
+        <div class="action-bar">
+          <a href="/admin/products" class="cancel-btn">Cancel</a>
+          <button type="submit" class="save-btn" id="saveProductBtn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script>
+const productForm = document.getElementById('productForm');
+const variantsContainer = document.getElementById('variantsContainer');
+const specificationsContainer = document.getElementById('specificationsContainer');
+const productImageInput = document.getElementById('productImages');
+const newProductImagePreview = document.getElementById('newProductImagePreview');
+
+function showMessage(message) {
+  let box = document.getElementById('clientMessage');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'clientMessage';
+    box.className = 'error-message';
+    document.querySelector('.page-heading').after(box);
+  }
+  box.textContent = message;
+  box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// Retained main product images: remove the hidden fields with the preview.
+document.querySelectorAll('.remove-existing-image').forEach(button => {
+  button.addEventListener('click', () => button.closest('.existing-product-image').remove());
+});
+
+// New main images.
+let newProductFiles = [];
+productImageInput.addEventListener('change', function () {
+  const selected = Array.from(this.files);
+  const valid = selected.filter(file =>
+    ['image/jpeg','image/png','image/webp'].includes(file.type) &&
+    file.size <= 5 * 1024 * 1024
+  );
+  if (valid.length !== selected.length) showMessage('Only JPG, PNG and WEBP images up to 5 MB are allowed.');
+  newProductFiles = [...newProductFiles, ...valid].slice(0, 10);
+  renderNewProductImages();
+});
+
+function renderNewProductImages() {
+  const transfer = new DataTransfer();
+  newProductFiles.forEach(file => transfer.items.add(file));
+  productImageInput.files = transfer.files;
+  newProductImagePreview.innerHTML = '';
+  newProductFiles.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    const preview = document.createElement('div');
+    preview.className = 'image-preview';
+    const image = document.createElement('img');
+    image.src = url;
+    image.alt = 'New product image';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove-image';
+    remove.textContent = '×';
+    remove.addEventListener('click', () => {
+      URL.revokeObjectURL(url);
+      newProductFiles.splice(index, 1);
+      renderNewProductImages();
+    });
+    preview.append(image, remove);
+    newProductImagePreview.appendChild(preview);
+  });
+}
+
+// Existing variant images can be removed by deleting their retained hidden fields.
+document.querySelectorAll('.remove-existing-variant-image').forEach(button => {
+  button.addEventListener('click', () => button.closest('.existing-variant-image').remove());
+});
+
+// Keep multipart field indexes aligned after variants are added or removed.
+function syncVariantFields() {
+  Array.from(variantsContainer.children).forEach((card, index) => {
+    card.querySelector('h3').textContent = `Variant ${index + 1}`;
+    const fields = card.querySelectorAll('.form-grid input[name], .form-grid select[name]');
+    fields.forEach(field => {
+      const match = field.name.match(/^variants\[\d+\]\[(sku|price|regularPrice|stock|isActive)\]$/);
+      if (match) field.name = `variants[${index}][${match[1]}]`;
+    });
+    card.querySelectorAll('.attribute-row').forEach((row, attributeIndex) => {
+      row.querySelector('.attribute-name').name = `variants[${index}][attributes][${attributeIndex}][name]`;
+      row.querySelector('.attribute-value').name = `variants[${index}][attributes][${attributeIndex}][value]`;
+    });
+    card.querySelectorAll('.existing-variant-image').forEach((image, imageIndex) => {
+      image.querySelectorAll('input[type="hidden"]').forEach(input => {
+        const field = input.name.match(/\[(filename|url|alt)\]$/);
+        if (field) input.name = `variants[${index}][existingImages][${imageIndex}][${field[1]}]`;
+      });
+    });
+    const fileInput = card.querySelector('.variant-image-input');
+    if (fileInput) fileInput.name = `variantImages[${index}]`;
+  });
+}
+
+function addAttribute(card) {
+  const container = card.querySelector('.attributes-container');
+  const row = document.createElement('div');
+  row.className = 'attribute-row';
+  row.innerHTML = '<input class="attribute-name" type="text" placeholder="Attribute name"><input class="attribute-value" type="text" placeholder="Attribute value"><button type="button" aria-label="Remove attribute">×</button>';
+  row.querySelector('button').addEventListener('click', () => { row.remove(); syncVariantFields(); });
+  container.appendChild(row);
+  syncVariantFields();
+}
+
+function attachVariantEvents(card) {
+  card.querySelector('.remove-variant').addEventListener('click', () => {
+    if (variantsContainer.children.length <= 1) {
+      showMessage('At least one product variant is required.');
+      return;
+    }
+    card.remove();
+    syncVariantFields();
+  });
+  card.querySelector('.add-attribute').addEventListener('click', () => addAttribute(card));
+  card.querySelectorAll('.remove-attribute').forEach(button => {
+    button.addEventListener('click', () => { button.closest('.attribute-row').remove(); syncVariantFields(); });
+  });
+  const fileInput = card.querySelector('.variant-image-input');
+  const preview = card.querySelector('.new-variant-preview');
+  if (fileInput && preview) {
+    fileInput.addEventListener('change', function () {
+      const chosen = Array.from(this.files);
+      const valid = chosen.filter(file =>
+        ['image/jpeg','image/png','image/webp'].includes(file.type) &&
+        file.size <= 5 * 1024 * 1024
+      ).slice(0, 5);
+      if (valid.length !== chosen.length) showMessage('Variant images must be JPG, PNG or WEBP and up to 5 MB each (maximum 5).');
+      const transfer = new DataTransfer();
+      valid.forEach(file => transfer.items.add(file));
+      this.files = transfer.files;
+      preview.innerHTML = '';
+      valid.forEach(file => {
+        const image = document.createElement('img');
+        image.src = URL.createObjectURL(file);
+        image.alt = 'New variant image';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'image-preview';
+        wrapper.appendChild(image);
+        preview.appendChild(wrapper);
+      });
+    });
+  }
+}
+
+function addVariant() {
+  const card = document.createElement('div');
+  card.className = 'variant-card';
+  card.innerHTML = `
+    <div class="variant-header"><h3>New Variant</h3><button type="button" class="remove-btn remove-variant">Remove Variant</button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>SKU <span class="required">*</span></label><input type="text" data-field="sku" maxlength="100" required></div>
+      <div class="form-group"><label>Selling Price (₹) <span class="required">*</span></label><input type="number" data-field="price" min="0.01" step="0.01" required></div>
+      <div class="form-group"><label>Regular Price (₹) <span class="required">*</span></label><input type="number" data-field="regularPrice" min="0.01" step="0.01" required></div>
+      <div class="form-group"><label>Stock Quantity <span class="required">*</span></label><input type="number" data-field="stock" min="0" step="1" required></div>
+      <div class="form-group"><label>Variant Status</label><select data-field="isActive"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+    </div>
+    <div class="attribute-block"><label>Variant Attributes</label><div class="attributes-container"></div><button type="button" class="small-btn add-attribute" style="margin-top:8px">+ Add Attribute</button></div>
+    <div class="form-group" style="margin-top:16px"><label>Variant Images</label><input type="file" class="variant-image-input" accept="image/jpeg,image/png,image/webp" multiple><div class="image-grid new-variant-preview"></div></div>
+  `;
+  card.querySelectorAll('[data-field]').forEach(input => {
+    input.name = `variants[${Array.from(variantsContainer.children).length}][${input.dataset.field}]`;
+  });
+  variantsContainer.appendChild(card);
+  attachVariantEvents(card);
+  syncVariantFields();
+}
+
+document.querySelectorAll('.variant-card').forEach(card => attachVariantEvents(card));
+document.getElementById('addVariantBtn').addEventListener('click', addVariant);
+
+// Specifications.
+function syncSpecifications() {
+  Array.from(specificationsContainer.children).forEach((row, index) => {
+    row.querySelector('input:first-child').name = `specifications[${index}][name]`;
+    row.querySelector('input:nth-child(2)').name = `specifications[${index}][value]`;
+  });
+}
+function addSpecification() {
+  const row = document.createElement('div');
+  row.className = 'spec-row';
+  row.innerHTML = '<input type="text" placeholder="Specification name"><input type="text" placeholder="Specification value"><button type="button" aria-label="Remove specification">×</button>';
+  row.querySelector('button').addEventListener('click', () => { row.remove(); syncSpecifications(); });
+  specificationsContainer.appendChild(row);
+  syncSpecifications();
+}
+document.querySelectorAll('.remove-specification').forEach(button => {
+  button.addEventListener('click', () => { button.closest('.spec-row').remove(); syncSpecifications(); });
+});
+document.getElementById('addSpecificationBtn').addEventListener('click', addSpecification);
+syncSpecifications();
+syncVariantFields();
+
+// Client-side validation.
+productForm.addEventListener('submit', event => {
+  syncVariantFields();
+  syncSpecifications();
+
+  const retainedMainImages = document.querySelectorAll('#existingProductImages .existing-product-image').length;
+  if (retainedMainImages + newProductFiles.length === 0) {
+    event.preventDefault();
+    showMessage('Keep at least one product image or upload a new one.');
+    return;
+  }
+  if (variantsContainer.children.length === 0) {
+    event.preventDefault();
+    showMessage('At least one product variant is required.');
+    return;
+  }
+
+  for (const card of Array.from(variantsContainer.children)) {
+    for (const row of card.querySelectorAll('.attribute-row')) {
+      const name = row.querySelector('.attribute-name');
+      const value = row.querySelector('.attribute-value');
+      if (!name.value.trim() && !value.value.trim()) {
+        row.remove();
+      } else if (!name.value.trim() || !value.value.trim()) {
+        event.preventDefault();
+        showMessage('Complete both name and value for every variant attribute.');
+        return;
+      }
+    }
+
+    const price = Number(card.querySelector('input[name$="[price]"]').value);
+    const regularPrice = Number(card.querySelector('input[name$="[regularPrice]"]').value);
+    const stock = Number(card.querySelector('input[name$="[stock]"]').value);
+    if (regularPrice < price) {
+      event.preventDefault();
+      showMessage('Regular price cannot be lower than selling price.');
+      return;
+    }
+    if (!Number.isInteger(stock) || stock < 0) {
+      event.preventDefault();
+      showMessage('Stock must be a whole number.');
+      return;
+    }
+  }
+
+  syncVariantFields();
+  const button = document.getElementById('saveProductBtn');
+  button.disabled = true;
+  button.textContent = 'Saving Changes...';
+});
+
+document.getElementById('logoutLink').addEventListener('click', event => {
+  event.preventDefault();
+  document.getElementById('logoutForm').submit();
+});
+</script>
+</body>
+</html>

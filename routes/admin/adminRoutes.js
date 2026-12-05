@@ -2,6 +2,10 @@
 const express = require('express');
 const router = express.Router();
 
+// ==========================================
+// ADMIN CONTROLLER
+// ==========================================
+
 const {
   adminLogin,
   adminLogout,
@@ -9,7 +13,9 @@ const {
   toggleUserStatus
 } = require('../../controllers/admin/adminController');
 
-const { requireAdmin } = require('../../middlewares/auth');
+// ==========================================
+// CATEGORY CONTROLLER
+// ==========================================
 
 const {
   getCategories,
@@ -19,13 +25,45 @@ const {
   deleteCategory
 } = require('../../controllers/admin/categoryController');
 
+// ==========================================
+// PRODUCT CONTROLLER
+// ==========================================
+
+const {
+  getProducts,
+  getAddProduct,
+  createProduct,
+  toggleProductStatus,
+  getViewProduct,
+  getEditProduct,
+  updateProduct,
+  deleteProduct,
+  updateProductStock
+} = require('../../controllers/admin/productController');
+
+// ==========================================
+// MIDDLEWARE
+// ==========================================
+
+const { requireAdmin } = require('../../middlewares/auth');
+
+const {
+  uploadProductImages,
+  processProductImages
+} = require('../../config/productMulter');
+
+
+// ==========================================
+// ADMIN AUTHENTICATION
+// ==========================================
+
 // Admin login page
 router.get('/login', (req, res) => {
   if (req.session && req.session.adminId) {
     return res.redirect('/admin/dashboard');
   }
 
-  res.render('admin/login', {
+  return res.render('admin/login', {
     title: 'NORIX | Admin Login',
     error: req.query.error || null
   });
@@ -37,18 +75,39 @@ router.post('/login', adminLogin);
 // Admin logout
 router.post('/logout', requireAdmin, adminLogout);
 
-// Protected admin dashboard
+
+// ==========================================
+// ADMIN DASHBOARD
+// ==========================================
+
 router.get('/dashboard', requireAdmin, (req, res) => {
-  res.render('admin/dashboard', {
+  return res.render('admin/dashboard', {
     title: 'NORIX | Admin Dashboard',
     admin: req.admin
   });
 });
 
-// Admin user management
+
+// ==========================================
+// USER MANAGEMENT
+// ==========================================
+
+// View users
 router.get('/users', requireAdmin, getUsers);
 
-// Admin category management
+// Block / Unblock customer
+router.post(
+  '/users/:userId/toggle-status',
+  requireAdmin,
+  toggleUserStatus
+);
+
+
+// ==========================================
+// CATEGORY MANAGEMENT
+// ==========================================
+
+// View categories
 router.get('/categories', requireAdmin, getCategories);
 
 // Create category
@@ -76,19 +135,81 @@ router.post(
 );
 
 
+// ==========================================
+// PRODUCT MANAGEMENT
+// ==========================================
 
-// Block / Unblock customer
+// View products
+router.get('/products', requireAdmin, getProducts);
+
+// Add product page
+router.get('/products/add', requireAdmin, getAddProduct);
+
+// Create product with image upload and processing
 router.post(
-  '/users/:userId/toggle-status',
+  '/products/add',
   requireAdmin,
-  toggleUserStatus
+  uploadProductImages,
+  processProductImages,
+  createProduct
+);
+
+// List / Unlist product
+router.post(
+  '/products/:productId/toggle-status',
+  requireAdmin,
+  toggleProductStatus
+);
+
+// View product details
+router.get(
+  '/products/:productId/view',
+  requireAdmin,
+  getViewProduct
+);
+
+// Edit product page
+router.get(
+  '/products/:productId/edit',
+  requireAdmin,
+  getEditProduct
+);
+
+// Update product with image upload and processing
+router.post(
+  '/products/:productId/edit',
+  requireAdmin,
+  uploadProductImages,
+  processProductImages,
+  updateProduct
+);
+
+// Soft delete product
+router.post(
+  '/products/:productId/delete',
+  requireAdmin,
+  deleteProduct
+);
+
+// Update individual variant stock
+router.post(
+  '/products/:productId/update-stock',
+  requireAdmin,
+  updateProductStock
 );
 
 
+// ==========================================
+// DEFAULT ADMIN ROUTE
+// ==========================================
 
 router.get('/', (req, res) => {
   return res.redirect('/admin/login');
 });
 
+
+// ==========================================
+// EXPORT ROUTER
+// ==========================================
 
 module.exports = router;
